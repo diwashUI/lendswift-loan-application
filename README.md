@@ -50,8 +50,10 @@ npm run test:e2e   # run Cypress end-to-end tests
   management per step, keyboard-only navigation, WCAG 2.1 AA contrast.
 - **Performance:** steps are lazy-loaded to keep the main bundle under 300 KB gzipped.
 
-See `docs/requirements.md` for the full requirements and `docs/architecture.md`
-for the full system design (written Day 2, Nov 30, 2026).
+See `docs/requirements.md` for the full requirements, `docs/architecture.md`
+for the full system design (Day 2), and `docs/database-design.md` plus
+`docs/ui-ux-design.md` for the Day 3 data model and screen designs
+(Dec 1, 2026).
 
 ## Project Structure
 
