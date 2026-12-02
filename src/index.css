@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* LendSwift theme tokens */
+:root {
+  --lendswift-primary: #1f4e79;
+  --lendswift-accent: #27ae60;
+  --lendswift-error: #e74c3c;
+  --lendswift-warning: #f39c12;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #1f2937;
+  background-color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
