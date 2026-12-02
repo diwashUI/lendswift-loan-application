@@ -9,7 +9,7 @@
  * shows a phantom step; Steps 3-8 join the list as they are built.
  */
 
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { STEP_METADATA } from '../../constants/steps.js';
 import { visibleStepIds } from '../../utils/conditionalRules.js';
 import { useFormStore } from '../../store/useFormStore.js';
@@ -37,10 +37,19 @@ function stepValues(state, stepId) {
 
 export default function Wizard() {
   const { state, dispatch } = useFormStore();
-  // Callback ref: set when the lazy step mounts, cleared when it
-  // unmounts. Continue stays disabled until the step is ready, so a
-  // fast click can never hit a step that has not loaded yet.
-  const [stepHandle, setStepHandle] = useState(null);
+  const stepRef = useRef(null);
+  // Ready only when the lazy step has mounted and attached its handle.
+  // The boolean (not the handle object) lives in state: the step's
+  // imperative handle is a new object on some renders, and storing it
+  // in state re-rendered the wizard into an update loop. A boolean
+  // set to the same value bails out, so the loop cannot happen.
+  // Continue stays disabled until the step is ready, so a fast click
+  // can never hit a step that has not loaded yet.
+  const [stepReady, setStepReady] = useState(false);
+  const attachStep = useCallback((handle) => {
+    stepRef.current = handle;
+    setStepReady(Boolean(handle));
+  }, []);
   const [showBuiltSoFar, setShowBuiltSoFar] = useState(false);
 
   const step1Values = state.values.step1 ?? null;
@@ -60,7 +69,7 @@ export default function Wizard() {
   }, [currentIndex]);
 
   function saveCurrentDraft() {
-    const values = stepHandle?.getValues?.();
+    const values = stepRef.current?.getValues?.();
     if (values) {
       dispatch({ type: 'save-step', stepId: currentStep.id, values });
     }
@@ -73,8 +82,8 @@ export default function Wizard() {
   }
 
   async function handleContinue() {
-    if (!stepHandle) return;
-    const ok = await stepHandle.submit?.();
+    if (!stepRef.current) return;
+    const ok = await stepRef.current.submit?.();
     if (!ok) return;
     if (isLastBuilt) {
       setShowBuiltSoFar(true);
@@ -89,9 +98,12 @@ export default function Wizard() {
     goTo(currentIndex - 1);
   }
 
-  function handleValid(data) {
-    dispatch({ type: 'save-step', stepId: currentStep.id, values: data });
-  }
+  const handleValid = useCallback(
+    (data) => {
+      dispatch({ type: 'save-step', stepId: currentStep.id, values: data });
+    },
+    [currentStep.id, dispatch],
+  );
 
   return (
     <div>
@@ -113,7 +125,7 @@ export default function Wizard() {
         <Suspense fallback={<p className="text-gray-500">Loading this step…</p>}>
           <StepComponent
             key={currentStep.id}
-            ref={setStepHandle}
+            ref={attachStep}
             defaultValues={stepValues(state, currentStep.id)}
             onValid={handleValid}
           />
@@ -128,10 +140,10 @@ export default function Wizard() {
       ) : null}
 
       <div className="mt-12 flex items-center justify-between gap-4">
-        <Button variant="secondary" onClick={handleBack} disabled={isFirst || !stepHandle}>
+        <Button variant="secondary" onClick={handleBack} disabled={isFirst || !stepReady}>
           Back
         </Button>
-        <Button variant="primary" onClick={handleContinue} disabled={!stepHandle}>
+        <Button variant="primary" onClick={handleContinue} disabled={!stepReady}>
           Continue
         </Button>
       </div>

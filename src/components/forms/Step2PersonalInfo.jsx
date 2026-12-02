@@ -42,19 +42,23 @@ const Step2PersonalInfo = forwardRef(function Step2PersonalInfo(
   const age = calculateAge(dob);
   const todayIso = new Date().toISOString().slice(0, 10);
 
-  useImperativeHandle(ref, () => ({
-    submit: () =>
-      new Promise((resolve) => {
-        handleSubmit(
-          (data) => {
-            onValid(data);
-            resolve(true);
-          },
-          () => resolve(false),
-        )();
-      }),
-    getValues,
-  }));
+  useImperativeHandle(
+    ref,
+    () => ({
+      submit: () =>
+        new Promise((resolve) => {
+          handleSubmit(
+            (data) => {
+              onValid(data);
+              resolve(true);
+            },
+            () => resolve(false),
+          )();
+        }),
+      getValues,
+    }),
+    [getValues, handleSubmit, onValid],
+  );
 
   return (
     <div ref={containerRef}>

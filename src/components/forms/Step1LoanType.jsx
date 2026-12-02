@@ -65,19 +65,23 @@ const Step1LoanType = forwardRef(function Step1LoanType(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loanType]);
 
-  useImperativeHandle(ref, () => ({
-    submit: () =>
-      new Promise((resolve) => {
-        handleSubmit(
-          (data) => {
-            onValid(data);
-            resolve(true);
-          },
-          () => resolve(false),
-        )();
-      }),
-    getValues,
-  }));
+  useImperativeHandle(
+    ref,
+    () => ({
+      submit: () =>
+        new Promise((resolve) => {
+          handleSubmit(
+            (data) => {
+              onValid(data);
+              resolve(true);
+            },
+            () => resolve(false),
+          )();
+        }),
+      getValues,
+    }),
+    [getValues, handleSubmit, onValid],
+  );
 
   const amountHint = type
     ? `Rs 50,000 to ${formatINR(type.maxAmount)} for ${type.label}s${
