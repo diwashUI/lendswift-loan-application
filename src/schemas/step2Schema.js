@@ -15,6 +15,7 @@ import {
 const nameField = (label) =>
   z
     .string({ error: `${label} is required` })
+    .min(1, `${label} is required`)
     .min(2, `${label} must be at least 2 characters`)
     .refine(isValidName, `${label} can only contain letters, spaces and hyphens`);
 
@@ -42,12 +43,15 @@ export const step2Schema = z.object({
   motherName: nameField("Mother's name"),
   mobile: z
     .string({ error: 'Mobile number is required' })
+    .min(1, 'Mobile number is required')
     .refine(isValidMobile, 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9'),
   email: z
     .string({ error: 'Email is required' })
+    .min(1, 'Email is required')
     .email('Enter a valid email address'),
   aadhaar: z
     .string({ error: 'Aadhaar number is required' })
+    .min(1, 'Aadhaar number is required')
     .refine(isValidAadhaar, 'Enter a valid 12-digit Aadhaar number'),
 });
 
