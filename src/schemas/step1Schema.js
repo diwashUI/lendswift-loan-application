@@ -74,7 +74,7 @@ export const step1Schema = z
   });
 
 export const step1Defaults = {
-  loanType: 'personal',
+  loanType: '',
   loanAmount: '',
   loanTenure: '',
   loanPurpose: '',
