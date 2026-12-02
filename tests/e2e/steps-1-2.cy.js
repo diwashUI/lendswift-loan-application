@@ -41,7 +41,7 @@ describe('Step 1 - Loan Selection', () => {
   });
 
   it('shows validation errors when continued empty', () => {
-    cy.contains('button', 'Continue').click();
+    cy.contains('button', 'Continue').should('be.enabled').click();
     cy.contains('Please choose a loan type');
     cy.contains('Loan amount is required');
     cy.contains('Please choose a tenure');
@@ -75,7 +75,7 @@ describe('Step 2 - Personal Info', () => {
   });
 
   it('shows validation errors when continued empty', () => {
-    cy.contains('button', 'Continue').click();
+    cy.contains('button', 'Continue').should('be.enabled').click();
     cy.contains('First name is required');
     cy.contains('Date of birth is required');
     cy.contains('Mobile number is required');

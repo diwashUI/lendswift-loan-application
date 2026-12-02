@@ -9,7 +9,7 @@
  * shows a phantom step; Steps 3-8 join the list as they are built.
  */
 
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { STEP_METADATA } from '../../constants/steps.js';
 import { visibleStepIds } from '../../utils/conditionalRules.js';
 import { useFormStore } from '../../store/useFormStore.js';
@@ -37,7 +37,10 @@ function stepValues(state, stepId) {
 
 export default function Wizard() {
   const { state, dispatch } = useFormStore();
-  const stepRef = useRef(null);
+  // Callback ref: set when the lazy step mounts, cleared when it
+  // unmounts. Continue stays disabled until the step is ready, so a
+  // fast click can never hit a step that has not loaded yet.
+  const [stepHandle, setStepHandle] = useState(null);
   const [showBuiltSoFar, setShowBuiltSoFar] = useState(false);
 
   const step1Values = state.values.step1 ?? null;
@@ -57,7 +60,7 @@ export default function Wizard() {
   }, [currentIndex]);
 
   function saveCurrentDraft() {
-    const values = stepRef.current?.getValues?.();
+    const values = stepHandle?.getValues?.();
     if (values) {
       dispatch({ type: 'save-step', stepId: currentStep.id, values });
     }
@@ -70,7 +73,8 @@ export default function Wizard() {
   }
 
   async function handleContinue() {
-    const ok = await stepRef.current?.submit?.();
+    if (!stepHandle) return;
+    const ok = await stepHandle.submit?.();
     if (!ok) return;
     if (isLastBuilt) {
       setShowBuiltSoFar(true);
@@ -109,7 +113,7 @@ export default function Wizard() {
         <Suspense fallback={<p className="text-gray-500">Loading this step…</p>}>
           <StepComponent
             key={currentStep.id}
-            ref={stepRef}
+            ref={setStepHandle}
             defaultValues={stepValues(state, currentStep.id)}
             onValid={handleValid}
           />
@@ -124,10 +128,10 @@ export default function Wizard() {
       ) : null}
 
       <div className="mt-12 flex items-center justify-between gap-4">
-        <Button variant="secondary" onClick={handleBack} disabled={isFirst}>
+        <Button variant="secondary" onClick={handleBack} disabled={isFirst || !stepHandle}>
           Back
         </Button>
-        <Button variant="primary" onClick={handleContinue}>
+        <Button variant="primary" onClick={handleContinue} disabled={!stepHandle}>
           Continue
         </Button>
       </div>
