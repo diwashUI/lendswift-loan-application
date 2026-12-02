@@ -8,16 +8,8 @@
  * Auto-save (Days 5-8) will read this state and persist it encrypted.
  */
 
-import { createContext, useContext, useMemo, useReducer } from 'react';
-import { step1Defaults } from '../schemas/step1Schema.js';
-import { step2Defaults } from '../schemas/step2Schema.js';
-
-export const STEP_DEFAULTS = {
-  step1: step1Defaults,
-  step2: step2Defaults,
-};
-
-const FormStoreContext = createContext(null);
+import { useMemo, useReducer } from 'react';
+import { FormStoreContext } from './formContext.js';
 
 const initialState = {
   /** Index into the visible-steps list. */
@@ -52,15 +44,4 @@ export function FormProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const value = useMemo(() => ({ state, dispatch }), [state]);
   return <FormStoreContext.Provider value={value}>{children}</FormStoreContext.Provider>;
-}
-
-export function useFormStore() {
-  const context = useContext(FormStoreContext);
-  if (!context) throw new Error('useFormStore must be used inside FormProvider');
-  return context;
-}
-
-/** Saved values for a step, or its empty defaults when untouched. */
-export function stepValues(state, stepId) {
-  return state.values[stepId] ?? STEP_DEFAULTS[stepId] ?? {};
 }

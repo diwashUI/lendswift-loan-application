@@ -12,7 +12,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { STEP_METADATA } from '../../constants/steps.js';
 import { visibleStepIds } from '../../utils/conditionalRules.js';
-import { stepValues, useFormStore } from '../../store/formStore.jsx';
+import { useFormStore } from '../../store/useFormStore.js';
+import { STEP_DEFAULTS } from '../../store/stepDefaults.js';
 import StepIndicator from './StepIndicator.jsx';
 import Button from '../ui/Button.jsx';
 
@@ -28,6 +29,11 @@ const STEP_COMPONENTS = {
 };
 
 const IMPLEMENTED_IDS = Object.keys(STEP_COMPONENTS);
+
+/** Saved values for a step, or its empty defaults when untouched. */
+function stepValues(state, stepId) {
+  return state.values[stepId] ?? STEP_DEFAULTS[stepId] ?? {};
+}
 
 export default function Wizard() {
   const { state, dispatch } = useFormStore();
@@ -48,7 +54,6 @@ export default function Wizard() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setShowBuiltSoFar(false);
   }, [currentIndex]);
 
   function saveCurrentDraft() {
@@ -60,6 +65,7 @@ export default function Wizard() {
 
   function goTo(index) {
     saveCurrentDraft();
+    setShowBuiltSoFar(false);
     dispatch({ type: 'go-to-step', index });
   }
 
@@ -70,6 +76,7 @@ export default function Wizard() {
       setShowBuiltSoFar(true);
       return;
     }
+    setShowBuiltSoFar(false);
     dispatch({ type: 'go-to-step', index: currentIndex + 1 });
   }
 
