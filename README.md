@@ -10,6 +10,14 @@ Built for Zetheta Project 493560A (Full Stack Engineer role).
 **Problem:** LendSwift's current form has a 45% abandonment rate.
 **Goal:** lift completion from 55% to 85%+.
 
+## Current status (Day 4, Dec 2, 2026)
+
+Wizard shell, Step 1 (Loan Selection, with the live EMI summary card) and
+Step 2 (Personal Info, with masked Aadhaar) are built and covered by 9
+Cypress smoke tests, all passing. Steps 3-8 land over Days 9-11; the
+simulated services (auto-save, verification, uploads, signature) land
+over Days 5-8.
+
 ## Tech Stack
 
 - React 18 + Vite
