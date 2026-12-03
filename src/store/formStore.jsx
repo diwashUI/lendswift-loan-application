@@ -33,6 +33,13 @@ function reducer(state, action) {
         currentStep: action.index,
         maxReached: Math.max(state.maxReached, action.index),
       };
+    case 'restore-draft':
+      return {
+        ...state,
+        values: action.draft.steps,
+        currentStep: action.draft.currentStep,
+        maxReached: action.draft.currentStep,
+      };
     case 'reset':
       return initialState;
     default:
