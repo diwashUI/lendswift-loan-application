@@ -14,8 +14,16 @@ import { STEP_METADATA } from '../../constants/steps.js';
 import { visibleStepIds } from '../../utils/conditionalRules.js';
 import { useFormStore } from '../../store/useFormStore.js';
 import { STEP_DEFAULTS } from '../../store/stepDefaults.js';
+import { useAutoSave } from '../../hooks/useAutoSave.js';
+import {
+  deleteDraft,
+  findDrafts,
+  loadDraft,
+} from '../../services/draftStorage.js';
 import StepIndicator from './StepIndicator.jsx';
+import ResumeModal from './ResumeModal.jsx';
 import Button from '../ui/Button.jsx';
+import Toast from '../ui/Toast.jsx';
 
 const STEP_COMPONENTS = {
   step1: {
@@ -51,6 +59,51 @@ export default function Wizard() {
     setStepReady(Boolean(handle));
   }, []);
   const [showBuiltSoFar, setShowBuiltSoFar] = useState(false);
+  const [resumeDraft, setResumeDraft] = useState(null);
+  const [resumeNotice, setResumeNotice] = useState('');
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  function showToast(message, kind = 'saved', durationMs = 2000) {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast({ message, kind });
+    toastTimerRef.current = window.setTimeout(() => setToast(null), durationMs);
+  }
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+  }, []);
+
+  // On load: offer the most recently saved draft, if one is under 72h old.
+  // Expired drafts are purged inside findDrafts before any modal shows.
+  useEffect(() => {
+    let cancelled = false;
+    findDrafts().then(({ drafts }) => {
+      if (!cancelled && drafts.length > 0) setResumeDraft(drafts[0]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleResume() {
+    if (!resumeDraft) return;
+    const { draft, error } = await loadDraft(resumeDraft.loanType);
+    setResumeDraft(null);
+    if (draft) {
+      dispatch({ type: 'restore-draft', draft });
+    } else if (error === 'corrupt') {
+      setResumeNotice(
+        'Your saved draft could not be read, so a fresh application was started. No data was lost from any submitted application.',
+      );
+    }
+  }
+
+  function handleStartFresh() {
+    if (!resumeDraft) return;
+    deleteDraft(resumeDraft.loanType);
+    setResumeDraft(null);
+  }
 
   const step1Values = state.values.step1 ?? null;
   const visibleIds = visibleStepIds(step1Values, IMPLEMENTED_IDS);
@@ -63,6 +116,42 @@ export default function Wizard() {
   const StepComponent = currentStep.component;
   const isFirst = currentIndex === 0;
   const isLastBuilt = currentIndex === steps.length - 1;
+
+  // The snapshot auto-save persists: stored values plus the live values
+  // of the step on screen, which the store only learns on navigation.
+  const getSnapshot = useCallback(() => {
+    const loanType = state.values.step1?.loanType;
+    if (!loanType) return null;
+    const liveValues = stepRef.current?.getValues?.();
+    const values = { ...state.values };
+    if (liveValues) values[currentStep.id] = liveValues;
+    return { loanType, currentStep: state.currentStep, values };
+  }, [state.values, state.currentStep, currentStep.id]);
+
+  const { saveNow } = useAutoSave({
+    getSnapshot,
+    onSaved: (savedAt) => {
+      const time = new Date(savedAt).toLocaleTimeString('en-IN', {
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+      showToast(`Draft saved at ${time}`);
+    },
+    onError: (error) => {
+      if (error === 'quota') {
+        showToast(
+          'Your draft could not be saved: browser storage is full. Remove a large upload and keep going.',
+          'warning',
+          6000,
+        );
+      }
+    },
+  });
+
+  // Step changes save silently (the 30-second toast is the only one).
+  useEffect(() => {
+    saveNow({ silent: true });
+  }, [state.currentStep, saveNow]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -107,6 +196,17 @@ export default function Wizard() {
 
   return (
     <div>
+      <ResumeModal
+        draft={resumeDraft}
+        onResume={handleResume}
+        onStartFresh={handleStartFresh}
+      />
+      {resumeNotice ? (
+        <p role="status" className="mb-6 rounded-md border border-warning/40 bg-amber-50 px-4 py-3 text-base text-gray-800">
+          {resumeNotice}
+        </p>
+      ) : null}
+
       <StepIndicator
         steps={steps}
         currentIndex={currentIndex}
@@ -147,6 +247,8 @@ export default function Wizard() {
           Continue
         </Button>
       </div>
+
+      {toast ? <Toast message={toast.message} kind={toast.kind} /> : null}
     </div>
   );
 }
