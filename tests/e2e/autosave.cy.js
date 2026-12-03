@@ -16,7 +16,7 @@ function fillStep1() {
 
 function waitForDraft() {
   cy.window().should((win) => {
-    expect(win.localStorage.getItem('lendswift_draft_personal')).to.not.be.null;
+    expect(win.localStorage.getItem('lendswift_draft_personal')).to.not.equal(null);
   });
 }
 
@@ -53,7 +53,7 @@ describe('Auto-save and resume', () => {
     cy.contains('You have a saved application').should('not.exist');
     cy.get('#loanAmount').should('have.value', '');
     cy.window().should((win) => {
-      expect(win.localStorage.getItem('lendswift_draft_personal')).to.be.null;
+      expect(win.localStorage.getItem('lendswift_draft_personal')).to.equal(null);
     });
   });
 
