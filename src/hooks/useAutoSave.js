@@ -19,11 +19,15 @@ export const AUTOSAVE_INTERVAL_MS = 30000;
 
 export function useAutoSave({ getSnapshot, onSaved, onError }) {
   const snapshotRef = useRef(getSnapshot);
-  snapshotRef.current = getSnapshot;
   const onSavedRef = useRef(onSaved);
-  onSavedRef.current = onSaved;
   const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  // Keep the refs current after render, so the interval callback always
+  // sees the latest snapshot and handlers without re-creating itself.
+  useEffect(() => {
+    snapshotRef.current = getSnapshot;
+    onSavedRef.current = onSaved;
+    onErrorRef.current = onError;
+  });
   const lastSavedRef = useRef('');
   const quotaBlockedRef = useRef(false);
   const savingRef = useRef(false);
