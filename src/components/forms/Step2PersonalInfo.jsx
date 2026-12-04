@@ -11,8 +11,10 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step2Schema } from '../../schemas/step2Schema.js';
-import { calculateAge, maskAadhaar } from '../../utils/validators.js';
+import { calculateAge, isValidAadhaar, maskAadhaar } from '../../utils/validators.js';
 import { useFocusFirstField } from '../../hooks/useFocusFirstField.js';
+import { useVerification } from '../../hooks/useVerification.js';
+import VerificationBadge from '../ui/VerificationBadge.jsx';
 import Field from '../ui/Field.jsx';
 import TextInput from '../ui/TextInput.jsx';
 import Select from '../ui/Select.jsx';
@@ -38,6 +40,7 @@ const Step2PersonalInfo = forwardRef(function Step2PersonalInfo(
 
   const containerRef = useFocusFirstField();
   const [aadhaarMasked, setAadhaarMasked] = useState(false);
+  const aadhaarVerification = useVerification();
   const dob = watch('dob');
   const age = calculateAge(dob);
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -214,24 +217,38 @@ const Step2PersonalInfo = forwardRef(function Step2PersonalInfo(
           name="aadhaar"
           control={control}
           render={({ field }) => (
-            <TextInput
-              id="aadhaar"
-              inputMode="numeric"
-              placeholder="e.g. 234567890124"
-              maxLength={14}
-              autoComplete="off"
-              error={errors.aadhaar?.message}
-              value={aadhaarMasked && field.value ? maskAadhaar(field.value) : field.value}
-              onChange={(event) => {
-                setAadhaarMasked(false);
-                field.onChange(event.target.value.replace(/\D/g, '').slice(0, 12));
-              }}
-              onBlur={() => {
-                field.onBlur();
-                if (field.value && field.value.length === 12) setAadhaarMasked(true);
-              }}
-              onFocus={() => setAadhaarMasked(false)}
-            />
+            <>
+              <TextInput
+                id="aadhaar"
+                inputMode="numeric"
+                placeholder="e.g. 234567890124"
+                maxLength={14}
+                autoComplete="off"
+                error={errors.aadhaar?.message}
+                value={aadhaarMasked && field.value ? maskAadhaar(field.value) : field.value}
+                onChange={(event) => {
+                  setAadhaarMasked(false);
+                  aadhaarVerification.reset();
+                  field.onChange(event.target.value.replace(/\D/g, '').slice(0, 12));
+                }}
+                onBlur={() => {
+                  field.onBlur();
+                  if (field.value && field.value.length === 12) setAadhaarMasked(true);
+                  // Simulated check, per the brief: 1.5s spinner, then a
+                  // green Verified badge. Only a well-formed number is
+                  // checked; a bad one shows the field error instead.
+                  // Verification never blocks continuing.
+                  if (isValidAadhaar(field.value)) {
+                    void aadhaarVerification.verify('aadhaar', field.value);
+                  }
+                }}
+                onFocus={() => setAadhaarMasked(false)}
+              />
+              <VerificationBadge
+                status={aadhaarVerification.status}
+                maskedValue={aadhaarVerification.result?.maskedValue}
+              />
+            </>
           )}
         />
       </Field>
