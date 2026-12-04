@@ -22,12 +22,16 @@ export function useVerification() {
   const runRef = useRef(0);
   const mountedRef = useRef(true);
 
-  useEffect(
-    () => () => {
+  // The setup re-arms the flag: under StrictMode React mounts, runs
+  // this cleanup, then mounts again, so a setup that only returned a
+  // cleanup would leave the flag false forever and every check would
+  // be discarded as "unmounted".
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
       mountedRef.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const verify = useCallback(async (kind, value) => {
     const run = runRef.current + 1;
