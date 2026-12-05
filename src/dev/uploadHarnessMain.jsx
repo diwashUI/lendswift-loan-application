@@ -12,7 +12,7 @@ import { createRoot } from 'react-dom/client';
 import '../index.css';
 import DocumentUploader from '../components/forms/DocumentUploader.jsx';
 
-function Harness() {
+export function Harness() {
   const [photoFiles, setPhotoFiles] = useState([]);
   const [panFiles, setPanFiles] = useState([]);
   const [slipFiles, setSlipFiles] = useState([]);

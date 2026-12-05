@@ -3,9 +3,18 @@
  * compression, simulated progress, thumbnails and removal.
  * The uploader has no step yet (Step 7 lands Days 9-11), so these
  * run against the dev-only harness page at /dev-uploads.html.
+ *
+ * Files are built in the app window (canvas needs the browser) and
+ * handed to selectFile as { contents, fileName, mimeType }: a File
+ * object created in the app window does not survive the trip to
+ * selectFile, it arrives as {}.
  */
 
 const MB = 1024 * 1024;
+
+function toFileSpec(buffer, name, mimeType) {
+  return { contents: Cypress.Buffer.from(buffer), fileName: name, mimeType };
+}
 
 /** A small solid-colour JPEG: under 2 MB and under 1200 px wide, so no compression. */
 function makeSmallImage(win, name) {
@@ -17,7 +26,7 @@ function makeSmallImage(win, name) {
     ctx.fillStyle = '#3b82f6';
     ctx.fillRect(0, 0, 800, 600);
     canvas.toBlob(
-      (blob) => resolve(new win.File([blob], name, { type: 'image/jpeg' })),
+      async (blob) => resolve(toFileSpec(await blob.arrayBuffer(), name, 'image/jpeg')),
       'image/jpeg',
       0.9,
     );
@@ -50,21 +59,23 @@ function makeLargeImage(win, name) {
       }
       ctx.putImageData(imageData, 0, 0);
       canvas.toBlob(
-        (blob) => resolve(new win.File([blob], name, { type: 'image/png' })),
+        async (blob) => resolve(toFileSpec(await blob.arrayBuffer(), name, 'image/png')),
         'image/png',
       );
     });
   return trySize(sizes[0]).then((file) => {
-    if (file.size > 2 * MB && file.size < 4.8 * MB) return file;
+    if (file.contents.length > 2 * MB && file.contents.length < 4.8 * MB) return file;
     return trySize(sizes[1]).then((bigger) => {
-      if (bigger.size > 2 * MB && bigger.size < 4.8 * MB) return bigger;
-      throw new Error(`large test image landed at ${file.size} / ${bigger.size} bytes, expected 2-4.8 MB`);
+      if (bigger.contents.length > 2 * MB && bigger.contents.length < 4.8 * MB) return bigger;
+      throw new Error(
+        `large test image landed at ${file.contents.length} / ${bigger.contents.length} bytes, expected 2-4.8 MB`,
+      );
     });
   });
 }
 
 function makeFile(win, name, type, content) {
-  return new win.File([content], name, { type });
+  return toFileSpec(Cypress.Buffer.from(content), name, type);
 }
 
 function selectFor(docType, file) {
@@ -79,7 +90,7 @@ describe('Document uploads', () => {
 
   it('uploads a small photo with a thumbnail and no compression note', () => {
     cy.window().then((win) => makeSmallImage(win, 'small-photo.jpg')).then((file) => {
-      expect(file.size).to.be.lessThan(2 * MB);
+      expect(file.contents.length).to.be.lessThan(2 * MB);
       selectFor('photo', file);
     });
     cy.get('[data-testid="uploader-photo"]').within(() => {
@@ -92,7 +103,7 @@ describe('Document uploads', () => {
 
   it('compresses a 3 MB image under 2 MB and shows both sizes', () => {
     cy.window().then((win) => makeLargeImage(win, 'big-scan.png')).then((file) => {
-      expect(file.size).to.be.greaterThan(2 * MB);
+      expect(file.contents.length).to.be.greaterThan(2 * MB);
       selectFor('panCopy', file);
     });
     cy.get('[data-testid="uploader-panCopy"]').within(() => {
@@ -100,8 +111,8 @@ describe('Document uploads', () => {
       cy.contains('Compressed from').invoke('text').then((text) => {
         const from = /from ([\d.]+) (KB|MB)/.exec(text);
         const to = /to ([\d.]+) (KB|MB)/.exec(text);
-        expect(from, 'original size shown').to.not.be.null;
-        expect(to, 'compressed size shown').to.not.be.null;
+        assert.isNotNull(from, 'original size shown');
+        assert.isNotNull(to, 'compressed size shown');
         const bytes = (m) => parseFloat(m[1]) * (m[2] === 'MB' ? MB : 1024);
         expect(bytes(from)).to.be.greaterThan(2 * MB);
         expect(bytes(to)).to.be.lessThan(2 * MB);
@@ -150,12 +161,14 @@ describe('Document uploads', () => {
 
   it('rejects a photo over the 2 MB photo limit', () => {
     cy.window().then((win) => makeLargeImage(win, 'huge-photo.png')).then((file) => {
-      expect(file.size).to.be.greaterThan(2 * MB);
+      expect(file.contents.length).to.be.greaterThan(2 * MB);
       selectFor('photo', file);
     });
     cy.get('[data-testid="uploader-photo"]').within(() => {
       cy.get('[role="alert"]').contains('the limit for Photograph is 2.0 MB');
-      cy.contains('huge-photo.png').should('not.exist');
+      // The error names the file, so check no file was stored instead.
+      cy.contains('Not uploaded');
+      cy.get('ul').should('not.exist');
     });
   });
 
