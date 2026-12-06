@@ -21,7 +21,11 @@ function drawSignature() {
       .trigger('mousemove', { clientX: x + 60, clientY: y - 20 })
       .trigger('mousemove', { clientX: x + 120, clientY: y + 15 })
       .trigger('mousemove', { clientX: x + 180, clientY: y - 10 });
-    cy.document().trigger('mouseup', { clientX: x + 180, clientY: y - 10 });
+    // signature_pad's mouseup handler requires which === 1, the same
+    // as mousedown; a trigger without it is silently ignored and the
+    // stroke never ends (found by probing: the canvas drew, but
+    // onEnd never fired until which was passed here too).
+    cy.document().trigger('mouseup', { clientX: x + 180, clientY: y - 10, button: 0, which: 1 });
   });
 }
 
