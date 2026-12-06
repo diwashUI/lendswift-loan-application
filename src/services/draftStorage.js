@@ -10,7 +10,7 @@
  * told, never repaired by guessing values.
  */
 
-import { loanSummary } from '../utils/money.js';
+import { loanSummaryFromStep1 } from '../utils/money.js';
 import {
   decryptText,
   encryptText,
@@ -38,7 +38,7 @@ export function draftKeyKeyFor(loanType) {
 /** The stored record shape, per docs/database-design.md section 3. */
 export function buildDraftRecord(loanType, currentStep, values) {
   const step1 = values.step1 ?? {};
-  const summary = loanSummary(step1.loanType, step1.amount, step1.tenureMonths);
+  const summary = loanSummaryFromStep1(step1);
   return {
     version: DRAFT_VERSION,
     loanType,
