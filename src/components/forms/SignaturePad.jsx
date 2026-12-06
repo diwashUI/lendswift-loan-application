@@ -94,6 +94,20 @@ export default function SignaturePad({ value = '', onChange, error, id = 'signat
     onChange?.('');
   }, [onChange]);
 
+  // The canvas is uncontrolled (it holds the live drawing), while
+  // `value` is the stored signature. When the parent clears the
+  // stored value — for example the harness "Clear" button, or a
+  // draft being discarded — the canvas must be wiped too, or a stale
+  // drawing would sit there looking signed while nothing is stored.
+  useEffect(() => {
+    const pad = sigRef.current;
+    if (!value && pad && !pad.isEmpty()) {
+      pad.clear();
+      savedDrawingRef.current = null;
+      setRevealed(false);
+    }
+  }, [value]);
+
   const signed = Boolean(value);
 
   return (
