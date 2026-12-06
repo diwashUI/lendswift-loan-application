@@ -86,3 +86,19 @@ export function loanSummary(loanType, amount, tenureMonths) {
     processingFee: calculateProcessingFee(amount),
   };
 }
+
+/**
+ * Loan summary from a stored Step 1 object. Step 1's real field
+ * names are `loanAmount` and `loanTenure` (see
+ * schemas/step1Schema.js); the database-design doc's example used
+ * `amount` and `tenureMonths`, and draftStorage read those names
+ * until Day 8, so every draft's derived EMI was 0. This helper reads
+ * the real names first and falls back to the doc's names, and both
+ * the draft store and the submission service use it.
+ */
+export function loanSummaryFromStep1(step1) {
+  const values = step1 ?? {};
+  const amount = values.loanAmount ?? values.amount;
+  const tenureMonths = values.loanTenure ?? values.tenureMonths;
+  return loanSummary(values.loanType, amount, tenureMonths);
+}
