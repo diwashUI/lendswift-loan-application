@@ -17,19 +17,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step4Schema } from '../../schemas/step4Schema.js';
 import { INDIAN_STATES, lookupPin } from '../../constants/address.js';
+import { composeAddress } from '../../utils/format.js';
 import { useFocusFirstField } from '../../hooks/useFocusFirstField.js';
 import Field from '../ui/Field.jsx';
 import TextInput from '../ui/TextInput.jsx';
 import Select from '../ui/Select.jsx';
 import RadioGroup from '../ui/RadioGroup.jsx';
-
-/** The permanent address copied from the current one, one line. */
-export function composeAddress(values) {
-  const parts = [values.addressLine1];
-  if (values.addressLine2?.trim()) parts.push(values.addressLine2.trim());
-  parts.push(`${values.city}, ${values.state} ${values.pin}`);
-  return parts.join(', ');
-}
 
 const Step4Address = forwardRef(function Step4Address(
   { defaultValues, onValid },

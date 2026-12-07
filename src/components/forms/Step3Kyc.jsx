@@ -16,18 +16,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step3Schema } from '../../schemas/step3Schema.js';
 import { isValidAadhaar, isValidPAN, maskAadhaar } from '../../utils/validators.js';
+import { isPassportRequired } from '../../utils/conditionalRules.js';
 import { useFocusFirstField } from '../../hooks/useFocusFirstField.js';
 import { useVerification } from '../../hooks/useVerification.js';
 import VerificationBadge from '../ui/VerificationBadge.jsx';
 import Field from '../ui/Field.jsx';
 import TextInput from '../ui/TextInput.jsx';
-
-/** Passport is only asked for a Home Loan over Rs 50,00,000. */
-export function isPassportRequired(step1Values) {
-  return (
-    step1Values?.loanType === 'home' && Number(step1Values?.loanAmount) > 5000000
-  );
-}
 
 const Step3Kyc = forwardRef(function Step3Kyc(
   { defaultValues, onValid, step1Values },

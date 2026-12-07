@@ -44,3 +44,13 @@ export function visibleStepIds(step1Values, implementedIds) {
     return true;
   });
 }
+
+/**
+ * Passport is only asked for a Home Loan over Rs 50,00,000
+ * (Step 3 conditional rule from the brief).
+ */
+export function isPassportRequired(step1Values) {
+  return (
+    step1Values?.loanType === 'home' && Number(step1Values?.loanAmount) > 5000000
+  );
+}
