@@ -6,7 +6,8 @@
  * and never loses data: the step's current values are saved to the
  * store first. Steps are lazy-loaded so the first bundle stays small.
  * Only steps with a built component are shown, so the indicator never
- * shows a phantom step; Steps 3-8 join the list as they are built.
+ * shows a phantom step; Steps 5-8 join the list as they are built
+ * (Days 10-11).
  */
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
@@ -34,13 +35,30 @@ const STEP_COMPONENTS = {
     component: lazy(() => import('../forms/Step2PersonalInfo.jsx')),
     wide: false,
   },
+  step3: {
+    component: lazy(() => import('../forms/Step3Kyc.jsx')),
+    wide: false,
+  },
+  step4: {
+    component: lazy(() => import('../forms/Step4Address.jsx')),
+    wide: false,
+  },
 };
 
 const IMPLEMENTED_IDS = Object.keys(STEP_COMPONENTS);
 
 /** Saved values for a step, or its empty defaults when untouched. */
 function stepValues(state, stepId) {
-  return state.values[stepId] ?? STEP_DEFAULTS[stepId] ?? {};
+  const saved = state.values[stepId];
+  if (saved) return saved;
+  const defaults = STEP_DEFAULTS[stepId] ?? {};
+  // KYC re-verifies the Aadhaar entered in Step 2, so it arrives
+  // pre-filled rather than asking the applicant to type the same
+  // 12 digits twice.
+  if (stepId === 'step3' && state.values.step2?.aadhaar) {
+    return { ...defaults, aadhaar: state.values.step2.aadhaar };
+  }
+  return defaults;
 }
 
 export default function Wizard() {
@@ -227,6 +245,7 @@ export default function Wizard() {
             key={currentStep.id}
             ref={attachStep}
             defaultValues={stepValues(state, currentStep.id)}
+            step1Values={step1Values}
             onValid={handleValid}
           />
         </Suspense>

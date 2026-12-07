@@ -30,6 +30,16 @@ export function isValidVoterId(value) {
   return /^[A-Z]{3}[0-9]{7}$/.test(String(value ?? '').trim().toUpperCase());
 }
 
+/**
+ * Indian passport: one letter followed by 7 digits (e.g. A1234567).
+ * The brief lists Passport as a Step 3 field but gives no format;
+ * this is the standard Indian passport pattern, recorded as an
+ * interpretation (see docs/architecture.md open questions).
+ */
+export function isValidPassport(value) {
+  return /^[A-Z][0-9]{7}$/.test(String(value ?? '').trim().toUpperCase());
+}
+
 /** Indian PIN code: 6 digits. */
 export function isValidPin(value) {
   return /^[0-9]{6}$/.test(String(value ?? '').trim());

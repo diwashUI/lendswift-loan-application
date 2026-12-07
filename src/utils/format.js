@@ -9,3 +9,15 @@ export function formatFileSize(bytes) {
   if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/**
+ * The permanent address copied from the current one, one line:
+ * "House no. 12, Sunrise Marg, Near the hall, New Delhi, Delhi 110001".
+ * Step 4 uses this when same-as-permanent is ticked.
+ */
+export function composeAddress(values) {
+  const parts = [values.addressLine1];
+  if (values.addressLine2?.trim()) parts.push(values.addressLine2.trim());
+  parts.push(`${values.city}, ${values.state} ${values.pin}`);
+  return parts.join(', ');
+}
