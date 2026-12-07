@@ -164,6 +164,9 @@ describe('Step 4 - Address', () => {
   });
 
   it('shows validation errors when continued empty', () => {
+    // The permanent-address requirement is a cross-field rule, so it
+    // appears once the other fields are valid (Zod skips object-level
+    // refinements while the base fields fail); it has its own test below.
     cy.contains('button', 'Continue').click();
     cy.contains('Current address is required');
     cy.contains('PIN code is required');
@@ -171,6 +174,15 @@ describe('Step 4 - Address', () => {
     cy.contains('Please choose your state');
     cy.contains('Please choose your residence type');
     cy.contains('Years at current address is required');
+  });
+
+  it('requires the permanent address when same-as is not ticked', () => {
+    cy.get('#addressLine1').type('House no. 12, Sunrise Marg');
+    cy.get('#pin').type('110001');
+    cy.get('#city').should('have.value', 'New Delhi');
+    cy.contains(/^Owned$/).click();
+    cy.get('#yearsAtAddress').type('3');
+    cy.contains('button', 'Continue').click();
     cy.contains('Permanent address is required');
   });
 
