@@ -65,7 +65,7 @@ function fillStep4() {
   cy.get('input[type="checkbox"]').check();
 }
 
-function goToStep5({ loan = 'personal', amount, marital = 'single' } = {}) {
+function goToStep5({ loan = 'personal', amount, marital = 'single', total } = {}) {
   cy.visit('/');
   if (loan === 'home') fillStep1Home();
   else if (loan === 'business') fillStep1Business();
@@ -77,7 +77,9 @@ function goToStep5({ loan = 'personal', amount, marital = 'single' } = {}) {
   cy.contains('button', 'Continue').click();
   fillStep4();
   cy.contains('button', 'Continue').click();
-  cy.contains(loan === 'personal' ? 'Step 5 of 5' : 'Step 5 of 6');
+  // Personal under the Step 6 threshold shows 5 steps; Home,
+  // Business and Personal over Rs 5,00,000 show 6.
+  cy.contains(`Step 5 of ${total ?? (loan === 'personal' ? 5 : 6)}`);
 }
 
 /** Fill Step 5 as Salaried; salary defaults above every EMI used here. */
@@ -270,7 +272,7 @@ describe('Step 6 - Co-Applicant', () => {
   });
 
   it('appears for a Personal loan of Rs 8,00,000', () => {
-    goToStep5({ amount: '800000' });
+    goToStep5({ amount: '800000', total: 6 });
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
     cy.contains('Step 6 of 6');
@@ -309,7 +311,7 @@ describe('Step 6 - Co-Applicant', () => {
   });
 
   it('drops Step 6 and its values when the loan amount falls back under the threshold', () => {
-    goToStep5({ amount: '800000' });
+    goToStep5({ amount: '800000', total: 6 });
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
     cy.contains('Step 6 of 6');
