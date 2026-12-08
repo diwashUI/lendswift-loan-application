@@ -21,3 +21,12 @@ export function composeAddress(values) {
   parts.push(`${values.city}, ${values.state} ${values.pin}`);
   return parts.join(', ');
 }
+
+/**
+ * Empty number inputs become undefined, never NaN, so a Zod
+ * optional number stays optional. Used as a React Hook Form
+ * `setValueAs` for optional number fields (Steps 4-5).
+ */
+export function emptyToUndefined(value) {
+  return value === '' || value == null ? undefined : Number(value);
+}
