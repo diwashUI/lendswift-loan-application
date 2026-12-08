@@ -43,7 +43,7 @@ function goToStep3({ home = false } = {}) {
   cy.contains('button', 'Continue').click();
   fillStep2();
   cy.contains('button', 'Continue').click();
-  cy.contains('Step 3 of 4');
+  cy.contains('Step 3 of 5');
 }
 
 /** Fill Step 3: a valid PAN, then tick the Aadhaar consent box. */
@@ -57,7 +57,7 @@ function goToStep4() {
   goToStep3();
   fillStep3();
   cy.contains('button', 'Continue').click();
-  cy.contains('Step 4 of 4');
+  cy.contains('Step 4 of 5');
 }
 
 /** Fill Step 4 up to the point named by the options. */
@@ -113,7 +113,7 @@ describe('Step 3 - KYC', () => {
     cy.contains('Please tick the Aadhaar consent box to continue');
     cy.get('input[type="checkbox"]').check();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 4 of 4');
+    cy.contains('Step 4 of 5');
   });
 
   it('rejects a bad Voter ID format', () => {
