@@ -6,8 +6,8 @@
  * and never loses data: the step's current values are saved to the
  * store first. Steps are lazy-loaded so the first bundle stays small.
  * Only steps with a built component are shown, so the indicator never
- * shows a phantom step; Steps 5-8 join the list as they are built
- * (Days 10-11).
+ * shows a phantom step; Steps 7-8 join the list as they are built
+ * (Day 11).
  */
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
@@ -43,6 +43,14 @@ const STEP_COMPONENTS = {
     component: lazy(() => import('../forms/Step4Address.jsx')),
     wide: false,
   },
+  step5: {
+    component: lazy(() => import('../forms/Step5Employment.jsx')),
+    wide: false,
+  },
+  step6: {
+    component: lazy(() => import('../forms/Step6CoApplicant.jsx')),
+    wide: false,
+  },
 };
 
 const IMPLEMENTED_IDS = Object.keys(STEP_COMPONENTS);
@@ -57,6 +65,12 @@ function stepValues(state, stepId) {
   // 12 digits twice.
   if (stepId === 'step3' && state.values.step2?.aadhaar) {
     return { ...defaults, aadhaar: state.values.step2.aadhaar };
+  }
+  // The brief defaults the co-applicant's relationship to Spouse
+  // when the applicant is Married; a saved Step 6 keeps its own
+  // choice, this only fills a fresh one.
+  if (stepId === 'step6' && state.values.step2?.maritalStatus === 'married') {
+    return { ...defaults, relationship: 'spouse' };
   }
   return defaults;
 }
