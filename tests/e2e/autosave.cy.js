@@ -28,7 +28,7 @@ describe('Auto-save and resume', () => {
   it('saves an encrypted draft on step change and offers resume after reload', () => {
     fillStep1();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 2 of 4');
+    cy.contains('Step 2 of 5');
     waitForDraft();
     // The stored payload is ciphertext, not the form values in plain text.
     cy.window().should((win) => {
@@ -39,7 +39,7 @@ describe('Auto-save and resume', () => {
     cy.reload();
     cy.contains('You have a saved application for Personal Loan');
     cy.contains('button', 'Resume application').click();
-    cy.contains('Step 2 of 4');
+    cy.contains('Step 2 of 5');
     cy.contains('button', 'Back').click();
     cy.get('#loanAmount').should('have.value', '500000');
   });
@@ -73,13 +73,13 @@ describe('Auto-save and resume', () => {
     cy.contains('You have a saved application for Personal Loan');
     cy.contains('button', 'Resume application').click();
     cy.contains('Your saved draft could not be read, so a fresh application was started');
-    cy.contains('Step 1 of 4');
+    cy.contains('Step 1 of 5');
   });
 
   it('saves every 30 seconds with a toast, including unsaved typing', () => {
     fillStep1();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 2 of 4');
+    cy.contains('Step 2 of 5');
     waitForDraft();
     // Typing on Step 2 changes the live values without navigating.
     cy.get('#firstName').type('Diwash');

@@ -10,6 +10,7 @@
 
 import { useMemo, useReducer } from 'react';
 import { FormStoreContext } from './formContext.js';
+import { isCoApplicantRequired } from '../utils/conditionalRules.js';
 
 const initialState = {
   /** Index into the visible-steps list. */
@@ -22,11 +23,22 @@ const initialState = {
 
 function reducer(state, action) {
   switch (action.type) {
-    case 'save-step':
-      return {
-        ...state,
-        values: { ...state.values, [action.stepId]: action.values },
-      };
+    case 'save-step': {
+      const values = { ...state.values, [action.stepId]: action.values };
+      // A loan-type or amount change that drops Step 6 must not
+      // leave a stale co-applicant in the stored values: the
+      // submission payload and the EMI rule read them, and the brief
+      // forbids stale leaks. The Step 6 income guard in the
+      // submission service already ignores it; this keeps the store
+      // honest too.
+      if (
+        action.stepId === 'step1' &&
+        !isCoApplicantRequired(action.values)
+      ) {
+        delete values.step6;
+      }
+      return { ...state, values };
+    }
     case 'go-to-step':
       return {
         ...state,
