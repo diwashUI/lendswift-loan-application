@@ -469,15 +469,16 @@ describe('Step 8 - Review & Consent', () => {
     cy.contains('button', 'Submit application').click();
     cy.contains('Application submitted');
     cy.contains('Reference number');
-    cy.contains('Application submitted')
-      .parent()
+    // The reference lives in its own mono element; read it directly
+    // rather than matching against the whole panel's text.
+    cy.get('p.font-mono')
       .invoke('text')
       .then((text) => {
-        const match = UUID_RE.exec(text);
-        expect(match, 'reference number is a UUID').to.not.equal(null);
+        const reference = text.trim();
+        expect(reference, 'reference number is a UUID').to.match(UUID_RE);
         cy.window().then((win) => {
           const stored = JSON.parse(win.localStorage.getItem('lendswift_submitted'));
-          expect(stored.referenceNumber).to.equal(match[0]);
+          expect(stored.referenceNumber).to.equal(reference);
           expect(stored.loanType).to.equal('personal');
           expect(win.localStorage.getItem('lendswift_draft_personal')).to.equal(null);
         });
