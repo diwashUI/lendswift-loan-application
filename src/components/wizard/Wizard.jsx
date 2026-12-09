@@ -208,7 +208,6 @@ export default function Wizard() {
 
   function goTo(index) {
     saveCurrentDraft();
-    setShowBuiltSoFar(false);
     dispatch({ type: 'go-to-step', index });
   }
 
@@ -224,7 +223,6 @@ export default function Wizard() {
       dispatch({ type: 'submitted' });
       return;
     }
-    setShowBuiltSoFar(false);
     dispatch({ type: 'go-to-step', index: currentIndex + 1 });
   }
 
