@@ -412,3 +412,110 @@ describe('Step 7 - PAN copy optional when the PAN was verified', () => {
     cy.contains('Step 7 of 7');
   });
 });
+
+describe('Step 8 - Review & Consent', () => {
+  beforeEach(() => {
+    cy.clearLocalStorage();
+    goToStep8();
+  });
+
+  it('shows the review summary with masked PAN and Aadhaar', () => {
+    cy.contains('Personal Loan');
+    cy.contains('Rs 5,00,000');
+    cy.contains('Diwash Shrestha');
+    cy.contains('•••• •••• 0124');
+    cy.contains('ABCPD••••F');
+    cy.contains('Himalayan Bank Ltd');
+    cy.contains('Rs 60,000');
+    cy.contains('Rs 16,251');
+    cy.get('[data-testid="review-signature"]').should('be.visible');
+  });
+
+  it('Edit jumps back to that step and back again', () => {
+    cy.get('section[aria-label="Loan Selection summary"]')
+      .contains('button', 'Edit')
+      .click();
+    cy.contains('Step 1 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 2 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 3 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 4 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 5 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 6 of 7');
+    cy.contains('button', 'Continue').click();
+    cy.contains('Step 7 of 7');
+  });
+
+  it('blocks submit until all four consents are ticked', () => {
+    cy.contains('button', 'Submit application').click();
+    cy.contains('Please confirm: I confirm the information I have given is accurate');
+    cy.contains('Please confirm: I consent to a CIBIL / Equifax credit check');
+    cy.contains('Please confirm: I agree to the loan terms and conditions');
+    cy.contains('Please confirm: I agree to be contacted by SMS, email and WhatsApp');
+    cy.contains('Application submitted').should('not.exist');
+  });
+
+  it('submits a complete application, records a UUID reference and clears the draft', () => {
+    // The draft exists before submitting: the step-change save wrote it.
+    cy.wait(500);
+    cy.window().then((win) => {
+      expect(win.localStorage.getItem('lendswift_draft_personal')).to.not.equal(null);
+    });
+    cy.get('input[type="checkbox"]').check();
+    cy.contains('button', 'Submit application').click();
+    cy.contains('Application submitted');
+    cy.contains('Reference number');
+    cy.contains('Application submitted')
+      .parent()
+      .invoke('text')
+      .then((text) => {
+        const match = UUID_RE.exec(text);
+        expect(match, 'reference number is a UUID').to.not.equal(null);
+        cy.window().then((win) => {
+          const stored = JSON.parse(win.localStorage.getItem('lendswift_submitted'));
+          expect(stored.referenceNumber).to.equal(match[0]);
+          expect(stored.loanType).to.equal('personal');
+          expect(win.localStorage.getItem('lendswift_draft_personal')).to.equal(null);
+        });
+      });
+    // Reloading starts fresh: the submitted draft is gone for good.
+    cy.reload();
+    cy.contains('Loan Selection');
+    cy.contains('You have a saved application').should('not.exist');
+  });
+});
+
+describe('Step 8 - EMI over 50% of income needs the additional consent', () => {
+  it('shows the extra consent, blocks without it, submits with it', () => {
+    cy.clearLocalStorage();
+    // Salary Rs 20,000 against an EMI of Rs 16,251: 81% of income.
+    goToStep8({ salary: '20000' });
+    cy.contains('over half of your monthly income');
+    cy.contains('I understand my EMI is over 50% of my monthly income and still want to apply');
+    // Tick only the four mandatory consents, not the extra one.
+    cy.contains('label', 'I confirm the information I have given is accurate')
+      .find('input[type="checkbox"]')
+      .check();
+    cy.contains('label', 'I consent to a CIBIL / Equifax credit check')
+      .find('input[type="checkbox"]')
+      .check();
+    cy.contains('label', 'I agree to the loan terms and conditions')
+      .find('input[type="checkbox"]')
+      .check();
+    cy.contains('label', 'I agree to be contacted by SMS, email and WhatsApp')
+      .find('input[type="checkbox"]')
+      .check();
+    cy.contains('button', 'Submit application').click();
+    cy.contains('Please confirm: I understand my EMI is over 50%');
+    cy.contains('Application submitted').should('not.exist');
+    cy.contains('label', 'I understand my EMI is over 50% of my monthly income')
+      .find('input[type="checkbox"]')
+      .check();
+    cy.contains('button', 'Submit application').click();
+    cy.contains('Application submitted');
+  });
+});
