@@ -16,7 +16,7 @@
  * screen most likely to be seen over a shoulder.
  */
 
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LOAN_TYPES } from '../../constants/loan.js';
@@ -108,6 +108,14 @@ const Step8Review = forwardRef(function Step8Review(
   const [submitError, setSubmitError] = useState('');
   const [signatureRevealed, setSignatureRevealed] = useState(false);
   const submittingRef = useRef(false);
+  // The submit handler runs later, when the wizard's button is
+  // clicked, so it reads the latest values through a ref instead
+  // of closing over the render's snapshot (and the imperative
+  // handle does not depend on an object that changes identity).
+  const valuesRef = useRef(values);
+  useEffect(() => {
+    valuesRef.current = values;
+  }, [values]);
 
   useImperativeHandle(
     ref,
@@ -126,7 +134,7 @@ const Step8Review = forwardRef(function Step8Review(
               submittingRef.current = true;
               setSubmitting(true);
               setSubmitError('');
-              const result = await submitApplication({ ...values, step8: data });
+              const result = await submitApplication({ ...valuesRef.current, step8: data });
               setSubmitting(false);
               if (result.error) {
                 // The consents passed here, so this means a document
@@ -151,7 +159,7 @@ const Step8Review = forwardRef(function Step8Review(
         }),
       getValues,
     }),
-    [getValues, handleSubmit, onValid, values],
+    [getValues, handleSubmit, onValid],
   );
 
   if (submitted) {

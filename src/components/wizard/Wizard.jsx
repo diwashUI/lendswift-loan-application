@@ -5,9 +5,8 @@
  * Each step validates only itself on Continue. Back never validates
  * and never loses data: the step's current values are saved to the
  * store first. Steps are lazy-loaded so the first bundle stays small.
- * Only steps with a built component are shown, so the indicator never
- * shows a phantom step; Steps 7-8 join the list as they are built
- * (Day 11).
+ * All 8 steps are built; the indicator shows Step 6 only when the
+ * co-applicant thresholds apply.
  */
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
@@ -51,6 +50,14 @@ const STEP_COMPONENTS = {
     component: lazy(() => import('../forms/Step6CoApplicant.jsx')),
     wide: false,
   },
+  step7: {
+    component: lazy(() => import('../forms/Step7Documents.jsx')),
+    wide: false,
+  },
+  step8: {
+    component: lazy(() => import('../forms/Step8Review.jsx')),
+    wide: false,
+  },
 };
 
 const IMPLEMENTED_IDS = Object.keys(STEP_COMPONENTS);
@@ -90,7 +97,6 @@ export default function Wizard() {
     stepRef.current = handle;
     setStepReady(Boolean(handle));
   }, []);
-  const [showBuiltSoFar, setShowBuiltSoFar] = useState(false);
   const [resumeDraft, setResumeDraft] = useState(null);
   const [resumeNotice, setResumeNotice] = useState('');
   const [toast, setToast] = useState(null);
@@ -151,14 +157,18 @@ export default function Wizard() {
 
   // The snapshot auto-save persists: stored values plus the live values
   // of the step on screen, which the store only learns on navigation.
+  // Once the application is submitted there is nothing left to save:
+  // the draft was cleared by the submission, and saving again would
+  // offer a stale resume on the next load.
   const getSnapshot = useCallback(() => {
+    if (state.submitted) return null;
     const loanType = state.values.step1?.loanType;
     if (!loanType) return null;
     const liveValues = stepRef.current?.getValues?.();
     const values = { ...state.values };
     if (liveValues) values[currentStep.id] = liveValues;
     return { loanType, currentStep: state.currentStep, values };
-  }, [state.values, state.currentStep, currentStep.id]);
+  }, [state.values, state.currentStep, state.submitted, currentStep.id]);
 
   const { saveNow } = useAutoSave({
     getSnapshot,
@@ -207,7 +217,11 @@ export default function Wizard() {
     const ok = await stepRef.current.submit?.();
     if (!ok) return;
     if (isLastBuilt) {
-      setShowBuiltSoFar(true);
+      // The last step is Step 8, and its submit already ran the
+      // submission service and showed the success panel. Mark the
+      // store submitted so auto-save stops; there is no next step
+      // and no "built so far" note left to show.
+      dispatch({ type: 'submitted' });
       return;
     }
     setShowBuiltSoFar(false);
@@ -225,6 +239,13 @@ export default function Wizard() {
     },
     [currentStep.id, dispatch],
   );
+
+  // Step 8's Edit buttons jump back by step id; the wizard resolves
+  // the id to its visible index (Step 6 may not exist for this loan).
+  function handleEditStep(stepId) {
+    const index = visibleIds.indexOf(stepId);
+    if (index >= 0) goTo(index);
+  }
 
   return (
     <div>
@@ -260,24 +281,19 @@ export default function Wizard() {
             ref={attachStep}
             defaultValues={stepValues(state, currentStep.id)}
             step1Values={step1Values}
+            allValues={state.values}
             onValid={handleValid}
+            onEditStep={handleEditStep}
           />
         </Suspense>
       </div>
-
-      {showBuiltSoFar ? (
-        <p role="status" className="mt-6 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-base text-gray-800">
-          Saved. Your answers so far are kept, and the next step will appear
-          here once it is built.
-        </p>
-      ) : null}
 
       <div className="mt-12 flex items-center justify-between gap-4">
         <Button variant="secondary" onClick={handleBack} disabled={isFirst || !stepReady}>
           Back
         </Button>
         <Button variant="primary" onClick={handleContinue} disabled={!stepReady}>
-          Continue
+          {currentStep.id === 'step8' ? 'Submit application' : 'Continue'}
         </Button>
       </div>
 
