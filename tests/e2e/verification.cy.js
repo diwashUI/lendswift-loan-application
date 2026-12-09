@@ -16,7 +16,7 @@ function goToStep2() {
   cy.get('#loanTenure').select('36');
   cy.get('#loanPurpose').select('Debt Consolidation');
   cy.contains('button', 'Continue').click();
-  cy.contains('Step 2 of 5');
+  cy.contains('Step 2 of 7');
 }
 
 describe('Aadhaar verification', () => {
@@ -61,6 +61,6 @@ describe('Aadhaar verification', () => {
     cy.get('#aadhaar').type(VALID_AADHAAR);
     // Click Continue at once, before the 1.5s check can finish.
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 3 of 5');
+    cy.contains('Step 3 of 7');
   });
 });

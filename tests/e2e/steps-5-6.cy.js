@@ -77,9 +77,9 @@ function goToStep5({ loan = 'personal', amount, marital = 'single', total } = {}
   cy.contains('button', 'Continue').click();
   fillStep4();
   cy.contains('button', 'Continue').click();
-  // Personal under the Step 6 threshold shows 5 steps; Home,
-  // Business and Personal over Rs 5,00,000 show 6.
-  cy.contains(`Step 5 of ${total ?? (loan === 'personal' ? 5 : 6)}`);
+  // Personal under the Step 6 threshold shows 7 steps; Home,
+  // Business and Personal over Rs 5,00,000 show 8.
+  cy.contains(`Step 5 of ${total ?? (loan === 'personal' ? 7 : 8)}`);
 }
 
 /** Fill Step 5 as Salaried; salary defaults above every EMI used here. */
@@ -112,7 +112,7 @@ function goToStep6({ loan = 'home', marital = 'single' } = {}) {
   cy.get('#propertyValue').type('7500000');
   cy.get('#propertyAddress').type('Plot 7, Sunrise Enclave, Bhaktapur');
   cy.contains('button', 'Continue').click();
-  cy.contains('Step 6 of 6');
+  cy.contains('Step 6 of 8');
 }
 
 /** Draw a short squiggle on the co-applicant signature pad. */
@@ -153,7 +153,9 @@ describe('Step 5 - Employment & Income', () => {
   it('accepts a complete Salaried step', () => {
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
-    cy.contains('Your answers so far are kept');
+    // Personal Rs 5,00,000 has no Step 6, so Step 5 advances to
+    // Documents, the 6th of 7 steps.
+    cy.contains('Step 6 of 7');
   });
 
   it('rejects a monthly salary below Rs 15,000', () => {
@@ -194,7 +196,7 @@ describe('Step 5 - Employment & Income', () => {
   it('accepts a complete Self-Employed step', () => {
     fillStep5SelfEmployed();
     cy.contains('button', 'Continue').click();
-    cy.contains('Your answers so far are kept');
+    cy.contains('Step 6 of 7');
   });
 
   it('rejects turnover below Rs 5,00,000 and income below Rs 25,000', () => {
@@ -223,7 +225,7 @@ describe('Step 5 - Employment & Income', () => {
     cy.contains('Enter a valid GST number (22AAAAA0000A1Z5)');
     cy.get('#gstNumber').clear().type('22AAAAA0000A1Z5');
     cy.contains('button', 'Continue').click();
-    cy.contains('Your answers so far are kept');
+    cy.contains('Step 6 of 7');
   });
 });
 
@@ -239,7 +241,7 @@ describe('Step 5 - loan-type sub-forms', () => {
     cy.get('#propertyValue').type('7500000');
     cy.get('#propertyAddress').type('Plot 7, Sunrise Enclave, Bhaktapur');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 6 of 6');
+    cy.contains('Step 6 of 8');
   });
 
   it('shows Business Information for a Business Loan', () => {
@@ -251,7 +253,7 @@ describe('Step 5 - loan-type sub-forms', () => {
     cy.get('#industry').select('Retail');
     cy.get('#numberOfEmployees').type('12');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 6 of 6');
+    cy.contains('Step 6 of 8');
   });
 });
 
@@ -266,16 +268,16 @@ describe('Step 6 - Co-Applicant', () => {
     goToStep5({ amount: '500000' });
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 5');
+    // No Step 6, so Step 5 advances to Documents, the 6th of 7.
+    cy.contains('Step 6 of 7');
     cy.contains('Co-Applicant').should('not.exist');
-    cy.contains('Your answers so far are kept');
   });
 
   it('appears for a Personal loan of Rs 8,00,000', () => {
-    goToStep5({ amount: '800000', total: 6 });
+    goToStep5({ amount: '800000', total: 8 });
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 6 of 6');
+    cy.contains('Step 6 of 8');
   });
 
   it('shows validation errors when continued empty', () => {
@@ -307,28 +309,29 @@ describe('Step 6 - Co-Applicant', () => {
     fillStep6();
     cy.get('[data-testid="signature-preview"]').should('be.visible');
     cy.contains('button', 'Continue').click();
-    cy.contains('Your answers so far are kept');
+    // Home has all 8 steps, so Step 6 advances to Documents, the 7th.
+    cy.contains('Step 7 of 8');
   });
 
   it('drops Step 6 and its values when the loan amount falls back under the threshold', () => {
-    goToStep5({ amount: '800000', total: 6 });
+    goToStep5({ amount: '800000', total: 8 });
     fillStep5Salaried();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 6 of 6');
+    cy.contains('Step 6 of 8');
     fillStep6();
     cy.contains('button', 'Continue').click();
-    cy.contains('Your answers so far are kept');
+    cy.contains('Step 7 of 8');
     // Back to Step 1 and lower the amount to Rs 5,00,000.
     cy.contains('button', 'Loan Selection').click();
     cy.get('#loanAmount').clear().type('500000');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 2 of 5');
+    cy.contains('Step 2 of 7');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 3 of 5');
+    cy.contains('Step 3 of 7');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 4 of 5');
+    cy.contains('Step 4 of 7');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 5');
+    cy.contains('Step 5 of 7');
     cy.contains('Co-Applicant').should('not.exist');
     // Raising the amount again brings Step 6 back, but empty: the
     // stored co-applicant was deleted with the threshold change.
@@ -338,9 +341,9 @@ describe('Step 6 - Co-Applicant', () => {
     cy.contains('button', 'Continue').click();
     cy.contains('button', 'Continue').click();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 6');
+    cy.contains('Step 5 of 8');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 6 of 6');
+    cy.contains('Step 6 of 8');
     cy.get('#name').should('have.value', '');
   });
 });
