@@ -68,7 +68,9 @@ const Step8Review = forwardRef(function Step8Review(
   { defaultValues, onValid, allValues, onEditStep },
   ref,
 ) {
-  const values = allValues ?? {};
+  // Memoised so the value object keeps its identity while the store
+  // does not change; the hooks below depend on it.
+  const values = useMemo(() => allValues ?? {}, [allValues]);
   const step1 = values.step1 ?? {};
   const step2 = values.step2 ?? {};
   const step3 = values.step3 ?? {};
