@@ -19,6 +19,9 @@ const initialState = {
   maxReached: 0,
   /** Saved values per step id, e.g. { step1: {...}, step2: {...} }. */
   values: {},
+  /** True once Step 8 has submitted: auto-save stops, so the
+   * submitted draft is never written back to LocalStorage. */
+  submitted: false,
 };
 
 function reducer(state, action) {
@@ -51,7 +54,10 @@ function reducer(state, action) {
         values: action.draft.steps,
         currentStep: action.draft.currentStep,
         maxReached: action.draft.currentStep,
+        submitted: false,
       };
+    case 'submitted':
+      return { ...state, submitted: true };
     case 'reset':
       return initialState;
     default:

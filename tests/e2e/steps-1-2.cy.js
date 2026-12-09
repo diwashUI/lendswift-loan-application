@@ -33,7 +33,7 @@ describe('Step 1 - Loan Selection', () => {
   });
 
   it('shows the loan type cards and the summary placeholder', () => {
-    cy.contains('Step 1 of 5');
+    cy.contains('Step 1 of 7');
     cy.contains('Personal Loan');
     cy.contains('Home Loan');
     cy.contains('Business Loan');
@@ -53,7 +53,7 @@ describe('Step 1 - Loan Selection', () => {
     cy.contains('Monthly EMI');
     cy.contains('Rs 16,251');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 2 of 5');
+    cy.contains('Step 2 of 7');
     cy.contains('Personal Info');
   });
 
@@ -99,7 +99,7 @@ describe('Step 2 - Personal Info', () => {
   it('accepts a valid Step 2 and advances to Step 3', () => {
     fillStep2();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 3 of 5');
+    cy.contains('Step 3 of 7');
     cy.contains('KYC & Verification');
   });
 

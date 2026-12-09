@@ -43,9 +43,9 @@ function goToStep3({ home = false } = {}) {
   cy.contains('button', 'Continue').click();
   fillStep2();
   cy.contains('button', 'Continue').click();
-  // A Home Loan shows 6 steps (Step 6 applies); Personal at
-  // Rs 5,00,000 shows 5.
-  cy.contains(home ? 'Step 3 of 6' : 'Step 3 of 5');
+  // A Home Loan shows 8 steps (Step 6 applies); Personal at
+  // Rs 5,00,000 shows 7.
+  cy.contains(home ? 'Step 3 of 8' : 'Step 3 of 7');
 }
 
 /** Fill Step 3: a valid PAN, then tick the Aadhaar consent box. */
@@ -59,7 +59,7 @@ function goToStep4() {
   goToStep3();
   fillStep3();
   cy.contains('button', 'Continue').click();
-  cy.contains('Step 4 of 5');
+  cy.contains('Step 4 of 7');
 }
 
 /** Fill Step 4 up to the point named by the options. */
@@ -115,7 +115,7 @@ describe('Step 3 - KYC', () => {
     cy.contains('Please tick the Aadhaar consent box to continue');
     cy.get('input[type="checkbox"]').check();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 4 of 5');
+    cy.contains('Step 4 of 7');
   });
 
   it('rejects a bad Voter ID format', () => {
@@ -194,7 +194,7 @@ describe('Step 4 - Address', () => {
     cy.contains('Enter your monthly rent amount');
     cy.get('#rentAmount').type('15000');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 5');
+    cy.contains('Step 5 of 7');
   });
 
   it('hides the permanent address when same-as is ticked', () => {
@@ -212,12 +212,12 @@ describe('Step 4 - Address', () => {
     cy.contains('Please add your previous address');
     cy.get('#previousAddressLine1').type('Flat 4, Green Apartments');
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 5');
+    cy.contains('Step 5 of 7');
   });
 
   it('accepts a complete Step 4 and advances to Step 5', () => {
     fillStep4();
     cy.contains('button', 'Continue').click();
-    cy.contains('Step 5 of 5');
+    cy.contains('Step 5 of 7');
   });
 });
