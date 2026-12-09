@@ -46,6 +46,13 @@ export const step3Schema = z
         (value) => !value || isValidPassport(value),
         'Enter a valid passport number (one letter followed by 7 digits)',
       ),
+    // Not a field the applicant types: Step 3 sets it when the
+    // simulated PAN check passes, and clears it the moment the PAN
+    // is edited. Step 7 and the submission service read it for the
+    // brief's rule "PAN verified makes PAN copy optional". It
+    // defaults to false, so an old draft without the key still
+    // parses and simply means "not verified".
+    panVerified: z.boolean().default(false),
   })
   .superRefine((values, ctx) => {
     // The consent box only appears once an Aadhaar number is entered,
@@ -65,4 +72,5 @@ export const step3Defaults = {
   aadhaarConsent: false,
   voterId: '',
   passport: '',
+  panVerified: false,
 };

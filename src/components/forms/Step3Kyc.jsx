@@ -32,6 +32,7 @@ const Step3Kyc = forwardRef(function Step3Kyc(
     control,
     handleSubmit,
     watch,
+    setValue,
     getValues,
     formState: { errors },
   } = useForm({
@@ -53,15 +54,32 @@ const Step3Kyc = forwardRef(function Step3Kyc(
   // A pre-filled Aadhaar is verified again on arrival, so the KYC
   // step shows its own Verified badge without the applicant
   // re-typing the number. The ref guard keeps StrictMode's double
-  // effect run from starting the check twice.
+  // effect run from starting the check twice. A PAN that arrives
+  // with the draft is checked the same way, so the badge matches
+  // the stored panVerified flag.
   useEffect(() => {
     if (autoVerifiedRef.current) return;
     autoVerifiedRef.current = true;
+    if (isValidPAN(defaultValues.pan)) {
+      void panVerification.verify('pan', defaultValues.pan);
+    }
     if (isValidAadhaar(defaultValues.aadhaar)) {
       void aadhaarVerification.verify('aadhaar', defaultValues.aadhaar);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The verification result is stored on the form, not just shown
+  // as a badge: Step 7 and the submission service read panVerified
+  // for the brief's "PAN verified makes PAN copy optional" rule.
+  // Editing the PAN resets the check, which takes the flag back to
+  // false at the same time, so the flag never claims a number it
+  // no longer matches. While a fresh check is running, the flag is
+  // false: verification that did not finish in this visit does not
+  // count.
+  useEffect(() => {
+    setValue('panVerified', panVerification.status === 'verified');
+  }, [panVerification.status, setValue]);
 
   const aadhaarValue = watch('aadhaar');
   const showPassport = isPassportRequired(step1Values);
