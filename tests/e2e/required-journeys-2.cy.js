@@ -1,3 +1,5 @@
+import 'cypress-real-events';
+
 /**
  * The 15 required E2E journeys, Part E of the brief (Day 12).
  * Journeys 9-15; 1-8 live in required-journeys.cy.js.
@@ -6,16 +8,12 @@
  * (10) Upload + compression P1 — a 3 MB image lands under 2 MB.
  * (11) E-signature P1 — drawing marks the step signed.
  * (12) Auto-save + resume P0 — reload mid-flow, resume, data kept.
- * (13) Keyboard nav P1 — Space selects the radio cards, focus
- *       moves to the first field of each new step, labels on every
- *       field. Arrow-key radio navigation and Tab order cannot be
- *       driven by Cypress: its synthetic key events do not trigger
- *       the browser's native radio arrow handling (verified with a
- *       scratch spec, Dec 10: Space selects, ArrowDown never moves
- *       the radio, in this environment). The radios are native
- *       inputs, so arrow navigation works by construction in a real
- *       browser; it is a manual check on the deployed URL, noted in
- *       docs/test-plan.md.
+ * (13) Keyboard nav P1 — real trusted key events (cypress-real-events):
+ *       arrows move the radio cards, Tab moves focus, Enter on the
+ *       focused Continue advances, focus follows each new step.
+ *       Plain Cypress synthetic keys cannot drive this: they toggle
+ *       the DOM radio without firing the click React listens for,
+ *       so form state never updates (found Dec 10, scratch spec).
  * (14) Rapid nav stress P1 — 10 fast Continues, no duplicates.
  * (15) Cross-step dependency P0 — raising the amount 3L to 8L
  *       inserts Step 6 and the step count grows from 7 to 8.
@@ -156,6 +154,38 @@ function makeLargeImage(win, name) {
   });
 }
 
+function makeSmallImage(win, name) {
+  return new Promise((resolve) => {
+    const canvas = win.document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(0, 0, 800, 600);
+    canvas.toBlob(
+      async (blob) => resolve(toFileSpec(await blob.arrayBuffer(), name, 'image/jpeg')),
+      'image/jpeg',
+      0.9,
+    );
+  });
+}
+
+function uploadSmallImage(docType, name) {
+  cy.window().then((win) => makeSmallImage(win, name)).then((file) => {
+    cy.get(`[data-testid="uploader-${docType}"] input[type="file"]`).selectFile(file, { force: true });
+  });
+  cy.get(`[data-testid="uploader-${docType}"]`).contains(name);
+}
+
+function uploadPdf(docType, name) {
+  cy.window()
+    .then((win) => toFileSpec(Cypress.Buffer.from('%PDF-1.4 fake content'), name, 'application/pdf'))
+    .then((file) => {
+      cy.get(`[data-testid="uploader-${docType}"] input[type="file"]`).selectFile(file, { force: true });
+    });
+  cy.get(`[data-testid="uploader-${docType}"]`).contains(name);
+}
+
 describe('Required journeys 9-12', () => {
   beforeEach(() => {
     cy.clearLocalStorage();
@@ -205,6 +235,12 @@ describe('Required journeys 9-12', () => {
 
   it('11 (P1) drawing a signature marks it signed and it survives back-nav', () => {
     goToStep7();
+    uploadSmallImage('panCopy', 'pan.jpg');
+    uploadSmallImage('aadhaarFront', 'aadhaar-front.jpg');
+    uploadSmallImage('aadhaarBack', 'aadhaar-back.jpg');
+    uploadPdf('salarySlips', 'salary-slip.pdf');
+    uploadPdf('bankStatements', 'bank-statement.pdf');
+    uploadSmallImage('photo', 'photo.jpg');
     drawSignature('#signature');
     cy.get('[data-testid="signature-preview"]').should('be.visible');
     cy.contains('button', 'Continue').click();
@@ -239,20 +275,29 @@ describe('Required journey 13 - keyboard navigation', () => {
     cy.visit('/');
   });
 
-  it('13 (P1) Space selects the loan-type radio, focus follows the step', () => {
+  it('13 (P1) arrows move the loan-type radio, Tab moves focus, Enter advances', () => {
     // The first field is focused on load (useFocusFirstField hook).
     cy.focused().should('have.id', 'loanType-personal');
-    // Space on the Home radio selects it; Space back selects Personal.
-    cy.get('#loanType-home').focus().type(' ');
+    cy.get('#loanType-personal').click();
+    // ArrowDown moves the radio selection to Home Loan natively and
+    // the form state follows: Home tenures (60+) appear.
+    cy.get('#loanType-personal').realPress('ArrowDown');
     cy.get('#loanType-home').should('be.checked');
-    cy.get('#loanType-personal').focus().type(' ');
+    cy.get('#loanTenure').find('option').should('contain.value', '60');
+    // ArrowUp back to Personal restores the Personal tenures.
+    cy.get('#loanType-home').realPress('ArrowUp');
     cy.get('#loanType-personal').should('be.checked');
+    cy.get('#loanTenure').find('option').should('contain.value', '36');
     cy.get('#loanAmount').type('500000');
     cy.get('#loanTenure').select('36');
     cy.get('#loanPurpose').select('Debt Consolidation');
-    cy.contains('button', 'Continue').click();
-    // Focus moves to the first field of the new step.
+    // Enter on the focused Continue advances the step.
+    cy.contains('button', 'Continue').focus().realPress('Enter');
+    cy.contains('Step 2 of 7');
+    // Focus moves to the first field of the new step, Tab to the next.
     cy.focused().should('have.id', 'firstName');
+    cy.realPress('Tab');
+    cy.focused().should('have.id', 'lastName');
   });
 
   it('13 (P1) every Step 1 and Step 2 field has a visible label', () => {
