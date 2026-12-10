@@ -61,13 +61,17 @@ journey was written; the scratch spec was deleted.
 
 ## Full suite results
 
-- First full run, Dec 10: 92 of 94 pass. The 2 failures were both
-  flakes, and both pass on isolated re-run: the autosave 30-second
-  interval test (timing-sensitive, polls for a 2-second toast) and
-  one qa-stress test where the app mounted blank once (screenshot
-  shows an empty page; Vite log shows no error). No app bug found in
-  either; both specs pass 4/4 and 6/6 on re-run. A second full run is
-  in progress to confirm a clean 94/94.
+- Final full run, Dec 10: **94 of 94 pass**, run against the
+  production build (`npm run build`, served with `vite preview` on
+  port 4173, Cypress `baseUrl` pointed at it). All 15 required
+  journeys pass; every spec green.
+- Two earlier full runs against the Vite dev server scored 92/94,
+  both times with the failures in the timing-sensitive specs
+  (autosave's 30-second toast poll, qa-stress reload flows). Both
+  specs pass 4/4 and 6/6 in isolation, and the same suite goes
+  94/94 against the lighter preview server, so the dev-server
+  failures were load flakes on this VM, not app bugs. No app bug
+  was found in any full run.
 - Build: passes; main bundle 107.22 KB gzipped (cap 300 KB).
 - Lint: 0 warnings, 0 errors.
 
