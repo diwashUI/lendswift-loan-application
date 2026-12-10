@@ -190,8 +190,10 @@ function goToStep7({ loan = 'personal', salary = '60000' } = {}) {
     cy.contains('Step 6 of 8');
     fillStep6();
     cy.contains('button', 'Continue').click();
+    cy.contains('Step 7 of 8');
+  } else {
+    cy.contains('Step 6 of 7');
   }
-  cy.contains('Step 7 of 8');
 }
 
 /** Submit from Step 8 and assert the success panel with a UUID. */
