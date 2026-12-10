@@ -283,11 +283,21 @@ describe('Required journey 13 - keyboard navigation', () => {
     // the form state follows: Home tenures (60+) appear.
     cy.get('#loanType-personal').realPress('ArrowDown');
     cy.get('#loanType-home').should('be.checked');
-    cy.get('#loanTenure').find('option').should('contain.value', '60');
+    cy.get('#loanTenure')
+      .find('option')
+      .then(($options) => {
+        const values = [...$options].map((o) => o.value);
+        expect(values, 'Home tenures listed').to.include('60');
+      });
     // ArrowUp back to Personal restores the Personal tenures.
     cy.get('#loanType-home').realPress('ArrowUp');
     cy.get('#loanType-personal').should('be.checked');
-    cy.get('#loanTenure').find('option').should('contain.value', '36');
+    cy.get('#loanTenure')
+      .find('option')
+      .then(($options) => {
+        const values = [...$options].map((o) => o.value);
+        expect(values, 'Personal tenures listed').to.include('36');
+      });
     cy.get('#loanAmount').type('500000');
     cy.get('#loanTenure').select('36');
     cy.get('#loanPurpose').select('Debt Consolidation');
