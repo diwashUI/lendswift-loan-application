@@ -15,7 +15,6 @@
  * (8) Employment switching P1 — Salaried to Self-Employed clears.
  */
 
-const MB = 1024 * 1024;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_AADHAAR = '234567890124';
 const VALID_PAN = 'ABCPD1234F';
@@ -153,7 +152,7 @@ function uploadSmallImage(docType, name) {
 
 function uploadPdf(docType, name) {
   cy.window()
-    .then((win) => toFileSpec(Cypress.Buffer.from('%PDF-1.4 fake content'), name, 'application/pdf'))
+    .then(() => toFileSpec(Cypress.Buffer.from('%PDF-1.4 fake content'), name, 'application/pdf'))
     .then((file) => {
       cy.get(`[data-testid="uploader-${docType}"] input[type="file"]`).selectFile(file, { force: true });
     });

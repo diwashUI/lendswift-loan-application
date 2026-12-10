@@ -179,7 +179,7 @@ function uploadSmallImage(docType, name) {
 
 function uploadPdf(docType, name) {
   cy.window()
-    .then((win) => toFileSpec(Cypress.Buffer.from('%PDF-1.4 fake content'), name, 'application/pdf'))
+    .then(() => toFileSpec(Cypress.Buffer.from('%PDF-1.4 fake content'), name, 'application/pdf'))
     .then((file) => {
       cy.get(`[data-testid="uploader-${docType}"] input[type="file"]`).selectFile(file, { force: true });
     });
