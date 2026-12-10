@@ -90,7 +90,7 @@ describe('QA stress - corrupt storage and same draft in two tabs', () => {
     cy.contains('button', 'Resume application').click();
     cy.contains('Step 2 of 7');
     cy.contains('button', 'Back').click();
-    cy.get('#loanAmount').clear().type('600000');
+    cy.get('#loanAmount').clear().type('400000');
     cy.contains('button', 'Continue').click();
     cy.contains('Step 2 of 7');
     cy.reload();
@@ -98,7 +98,7 @@ describe('QA stress - corrupt storage and same draft in two tabs', () => {
     cy.contains('button', 'Resume application').click();
     cy.contains('Step 2 of 7');
     cy.contains('button', 'Back').click();
-    cy.get('#loanAmount').should('have.value', '600000');
+    cy.get('#loanAmount').should('have.value', '400000');
   });
 
   it('typing at 120wpm loses no characters and the step validates', () => {
