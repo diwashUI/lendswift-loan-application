@@ -10,13 +10,19 @@ Built for Zetheta Project 493560A (Full Stack Engineer role).
 **Problem:** LendSwift's current form has a 45% abandonment rate.
 **Goal:** lift completion from 55% to 85%+.
 
-## Current status (Day 4, Dec 2, 2026)
+## Current status (Day 13, Dec 11, 2026)
 
-Wizard shell, Step 1 (Loan Selection, with the live EMI summary card) and
-Step 2 (Personal Info, with masked Aadhaar) are built and covered by 9
-Cypress smoke tests, all passing. Steps 3-8 land over Days 9-11; the
-simulated services (auto-save, verification, uploads, signature) land
-over Days 5-8.
+All 8 steps are built end to end, with the simulated services (encrypted
+auto-save, PAN/Aadhaar verification, uploads with Canvas compression,
+e-signature, submission) wired in. 94 Cypress E2E tests pass against the
+production build, including the brief's 15 required journeys, and lint is
+clean. Build: main bundle 107.22 KB gzipped (cap 300 KB).
+
+Deployment is attempted but blocked: the Vercel connection is not authorised
+for the `noobug138-6131s-projects` scope and the team-access approval has to
+come from Diwash. See `docs/technical-spec.md` §13. Remaining before
+submission (Day 15, Dec 13): deploy, `docs/api.md` and `docs/user-guide.md`,
+step screenshots, video demo, presentation.
 
 ## Tech Stack
 
@@ -59,9 +65,10 @@ npm run test:e2e   # run Cypress end-to-end tests
 - **Performance:** steps are lazy-loaded to keep the main bundle under 300 KB gzipped.
 
 See `docs/requirements.md` for the full requirements, `docs/architecture.md`
-for the full system design (Day 2), and `docs/database-design.md` plus
-`docs/ui-ux-design.md` for the Day 3 data model and screen designs
-(Dec 1, 2026).
+for the full system design (Day 2), `docs/database-design.md` plus
+`docs/ui-ux-design.md` for the Day 3 data model and screen designs,
+`docs/test-plan.md` for the test plan and results (Day 12), and
+`docs/technical-spec.md` for the submission technical specification (Day 13).
 
 ## Project Structure
 
@@ -98,9 +105,10 @@ docs/
 
 ## Deployed Link
 
-<!-- Deployed application URL to be added on Day 13-14 -->
+<!-- Deployed application URL to be added once the Day 13 deployment lands -->
 
-_Coming soon_
+_Not deployed yet. The Vercel deploy is blocked on team-access approval
+(see Current status above); the URL goes here as soon as it is live._
 
 ## Testing
 
