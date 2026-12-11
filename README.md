@@ -10,7 +10,7 @@ Built for Zetheta Project 493560A (Full Stack Engineer role).
 **Problem:** LendSwift's current form has a 45% abandonment rate.
 **Goal:** lift completion from 55% to 85%+.
 
-## Current status (Day 13, Dec 11, 2026)
+## Current status (Day 14, Dec 11, 2026)
 
 All 8 steps are built end to end, with the simulated services (encrypted
 auto-save, PAN/Aadhaar verification, uploads with Canvas compression,
@@ -18,11 +18,15 @@ e-signature, submission) wired in. 94 Cypress E2E tests pass against the
 production build, including the brief's 15 required journeys, and lint is
 clean. Build: main bundle 107.22 KB gzipped (cap 300 KB).
 
-Deployment is attempted but blocked: the Vercel connection is not authorised
-for the `noobug138-6131s-projects` scope and the team-access approval has to
-come from Diwash. See `docs/technical-spec.md` §13. Remaining before
-submission (Day 15, Dec 13): deploy, `docs/api.md` and `docs/user-guide.md`,
-step screenshots, video demo, presentation.
+Deployed: https://loan-application-lac-beta.vercel.app (production, Vercel
+CLI, Dec 11, 2026; the Day 13 MCP deploy was refused with a 403 because
+the Vercel connection was not authorised for the `noobug138-6131s-projects`
+scope, and a "Muse LendSwift" token for that team was created the same day
+to unblock it). API docs (`docs/api.md`), user guide
+(`docs/user-guide.md`), and step screenshots (`docs/screenshots/`) are
+done. Remaining before submission (Day 15, Dec 13): video demo,
+presentation, and the Day 15 gate (build, tests, lint, live deploy, all
+8 steps and rules).
 
 ## Tech Stack
 
@@ -68,7 +72,9 @@ See `docs/requirements.md` for the full requirements, `docs/architecture.md`
 for the full system design (Day 2), `docs/database-design.md` plus
 `docs/ui-ux-design.md` for the Day 3 data model and screen designs,
 `docs/test-plan.md` for the test plan and results (Day 12), and
-`docs/technical-spec.md` for the submission technical specification (Day 13).
+`docs/technical-spec.md` for the submission technical specification (Day 13),
+`docs/api.md` for the client-side service API (Day 14), and
+`docs/user-guide.md` for the applicant walkthrough (Day 14).
 
 ## Project Structure
 
@@ -92,23 +98,24 @@ docs/
 
 ## Screenshots
 
-<!-- Step screenshots to be added on Day 13-14 -->
+Captured Dec 11, 2026 (Day 14) with the Cypress spec
+`tests/screenshots/screenshots.cy.js`: a Personal loan of Rs 8,00,000,
+which is over the Rs 5,00,000 Step 6 threshold, so all 8 steps appear.
+Each shot shows the step filled in.
 
-- Step 1 — Loan Selection: _coming soon_
-- Step 2 — Personal Information: _coming soon_
-- Step 3 — KYC: _coming soon_
-- Step 4 — Address: _coming soon_
-- Step 5 — Employment & Income: _coming soon_
-- Step 6 — Co-Applicant: _coming soon_
-- Step 7 — Documents: _coming soon_
-- Step 8 — Review & Consent: _coming soon_
+- Step 1 — Loan Selection: `docs/screenshots/step-1-loan-selection.png`
+- Step 2 — Personal Information: `docs/screenshots/step-2-personal-info.png`
+- Step 3 — KYC: `docs/screenshots/step-3-kyc-verification.png`
+- Step 4 — Address: `docs/screenshots/step-4-address.png`
+- Step 5 — Employment & Income: `docs/screenshots/step-5-employment-income.png`
+- Step 6 — Co-Applicant: `docs/screenshots/step-6-co-applicant.png`
+- Step 7 — Documents: `docs/screenshots/step-7-documents.png`
+- Step 8 — Review & Consent: `docs/screenshots/step-8-review-consent.png`
 
 ## Deployed Link
 
-<!-- Deployed application URL to be added once the Day 13 deployment lands -->
-
-_Not deployed yet. The Vercel deploy is blocked on team-access approval
-(see Current status above); the URL goes here as soon as it is live._
+https://loan-application-lac-beta.vercel.app (production, deployed Dec 11,
+2026 via the Vercel CLI).
 
 ## Testing
 

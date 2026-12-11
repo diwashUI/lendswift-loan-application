@@ -398,9 +398,12 @@ Deployment status: attempted Dec 11, 2026 (Day 13) via the Vercel MCP
 Vercel connection is not authorised for the scope
 `noobug138-6131s-projects` (team `team_XW5SOAKQACBbTpFfn4ThpzQM`) and the
 remediation tool `authorize_team_access` has no reviewed permission binding,
-so the approval cannot be completed from this run. The deployed URL will be
-recorded in the README once the deployment lands; until then the app is
-verified locally only (production build + `vite preview` + the 94-test suite).
+so the approval cannot be completed from this run. Resolved the same day
+(Day 14): a "Muse LendSwift" access token scoped to the team's projects
+was created, and the app was deployed with the Vercel CLI
+(`npx vercel deploy --prod --yes`, logged in as `noobug138-6131`) to
+https://loan-application-lac-beta.vercel.app, verified live with HTTP 200
+and the LendSwift title on Dec 11, 2026.
 
 ## 14. Open questions and known limitations
 
