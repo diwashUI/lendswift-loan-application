@@ -62,24 +62,39 @@ const STEP_COMPONENTS = {
 
 const IMPLEMENTED_IDS = Object.keys(STEP_COMPONENTS);
 
-/** Saved values for a step, or its empty defaults when untouched. */
+/**
+ * Saved values for a step, merged over its empty defaults.
+ *
+ * The merge matters after a resume: the draft record pads every
+ * untouched step with an empty object, so a step the applicant had
+ * not reached yet comes back as {} rather than missing. Handing {}
+ * to the step form drops the defaults, and fields that are only
+ * rendered conditionally (Step 4's previous address, for example)
+ * stay undefined and fail validation with no visible error, so
+ * Continue silently does nothing. Defaults underneath, saved values
+ * on top, keeps every field defined exactly as on a fresh visit.
+ */
 function stepValues(state, stepId) {
-  const saved = state.values[stepId];
-  if (saved) return saved;
   const defaults = STEP_DEFAULTS[stepId] ?? {};
+  const saved = state.values[stepId] ?? {};
+  const values = { ...defaults, ...saved };
   // KYC re-verifies the Aadhaar entered in Step 2, so it arrives
   // pre-filled rather than asking the applicant to type the same
-  // 12 digits twice.
-  if (stepId === 'step3' && state.values.step2?.aadhaar) {
-    return { ...defaults, aadhaar: state.values.step2.aadhaar };
+  // 12 digits twice. A saved Step 3 keeps its own entry.
+  if (stepId === 'step3' && !values.aadhaar && state.values.step2?.aadhaar) {
+    values.aadhaar = state.values.step2.aadhaar;
   }
   // The brief defaults the co-applicant's relationship to Spouse
   // when the applicant is Married; a saved Step 6 keeps its own
   // choice, this only fills a fresh one.
-  if (stepId === 'step6' && state.values.step2?.maritalStatus === 'married') {
-    return { ...defaults, relationship: 'spouse' };
+  if (
+    stepId === 'step6' &&
+    !values.relationship &&
+    state.values.step2?.maritalStatus === 'married'
+  ) {
+    values.relationship = 'spouse';
   }
-  return defaults;
+  return values;
 }
 
 export default function Wizard() {
