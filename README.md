@@ -10,11 +10,11 @@ Built for Zetheta Project 493560A (Full Stack Engineer role).
 **Problem:** LendSwift's current form has a 45% abandonment rate.
 **Goal:** lift completion from 55% to 85%+.
 
-## Current status (Day 14, Dec 11, 2026)
+## Current status (Day 14, Dec 12, 2026)
 
 All 8 steps are built end to end, with the simulated services (encrypted
 auto-save, PAN/Aadhaar verification, uploads with Canvas compression,
-e-signature, submission) wired in. 94 Cypress E2E tests pass against the
+e-signature, submission) wired in. 95 Cypress E2E tests pass against the
 production build, including the brief's 15 required journeys, and lint is
 clean. Build: main bundle 107.22 KB gzipped (cap 300 KB).
 
@@ -24,9 +24,11 @@ the Vercel connection was not authorised for the `noobug138-6131s-projects`
 scope, and a "Muse LendSwift" token for that team was created the same day
 to unblock it). API docs (`docs/api.md`), user guide
 (`docs/user-guide.md`), and step screenshots (`docs/screenshots/`) are
-done. Remaining before submission (Day 15, Dec 13): video demo,
-presentation, and the Day 15 gate (build, tests, lint, live deploy, all
-8 steps and rules).
+done, along with the presentation (`docs/presentation.pdf`), the video
+demo (`docs/video-demo.mp4`), and unit/integration tests
+(`tests/unit/`, `tests/integration/`, run with `npm run test:unit`).
+Remaining before submission (Day 15, Dec 13): the Day 15 gate (build,
+tests, lint, live deploy, all 8 steps and rules), then submit.
 
 ## Tech Stack
 

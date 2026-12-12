@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LendSwift - Multi-Step Loan Application Form</title>
+<!-- Editable source for presentation.pdf. Open in a browser to present:
+     arrow keys, space, click, or swipe to move between slides, with
+     transitions and entrance animations. Without JavaScript (and in
+     print/PDF) every slide simply stacks in order. Screenshot crops load
+     from crops/ (cropped from the full screenshots in screenshots/ so the
+     text stays readable at slide size). -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Noto Sans", Arial, sans-serif; background: #dfe7ef; color: #1c2b39; }
+  .slide { width: 1280px; height: 720px; margin: 28px auto; padding: 64px 72px;
+           background: #f4f7fa; border-top: 10px solid #1f4e79; position: relative; overflow: hidden; }
+  .kicker { color: #27ae60; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+  h1 { font-size: 92px; color: #fff; line-height: 1.05; letter-spacing: -1px; }
+  h1 span { color: #27ae60; }
+  h2 { font-size: 40px; color: #163a5c; margin: 8px 0 18px; padding-bottom: 16px; border-bottom: 2px solid #d9e2ec; }
+  ul { list-style: none; }
+  li { font-size: 20px; line-height: 1.45; color: #33475b; margin: 0 0 20px 26px; position: relative; }
+  li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #27ae60;
+               position: absolute; left: -24px; top: 11px; }
+  li b { color: #1c2b39; }
+
+/* Title slide: minimal content over a designed backdrop. Layered glows and
+     a fine dot grid in the background stack, concentric rings as inline SVG
+     (.bg-art), so it renders the same in the browser deck and the PDF. */
+  .title { background:
+             radial-gradient(640px 460px at 90% 6%, rgba(39,174,96,.40), rgba(39,174,96,0) 70%),
+             radial-gradient(760px 560px at 108% 88%, rgba(46,117,182,.50), rgba(46,117,182,0) 70%),
+             radial-gradient(560px 420px at -6% 108%, rgba(39,174,96,.20), rgba(39,174,96,0) 70%),
+             linear-gradient(112deg, rgba(255,255,255,0) 52%, rgba(255,255,255,.055) 68%, rgba(255,255,255,0) 84%),
+             radial-gradient(rgba(165,205,245,.15) 1.6px, rgba(165,205,245,0) 1.8px),
+             linear-gradient(135deg, #0c253d 0%, #14334f 52%, #1c4974 100%);
+           background-size: auto, auto, auto, auto, 28px 28px, auto;
+           border-top-color: #27ae60; color: #fff; padding-top: 196px; }
+  .title .bg-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .title h1, .title .rule, .title .tagline { position: relative; z-index: 1; }
+  .title .rule { width: 72px; height: 6px; background: #27ae60; border-radius: 3px; margin: 30px 0 32px; }
+  .title .tagline { font-size: 30px; line-height: 1.35; color: #d6e6f5; }
+  .title .meta { position: absolute; z-index: 1; left: 72px; right: 72px; bottom: 56px;
+                 display: flex; justify-content: space-between; align-items: flex-end; }
+  .title .by { font-size: 20px; color: #b9cfe6; }
+  .title .by b { color: #fff; }
+  .title .live { font-size: 16px; color: #9fc5e8; }
+
+  .shot { float: right; width: 500px; margin-left: 40px; border: 1px solid #d9e2ec;
+          border-radius: 12px; background: #fff; padding: 8px; }
+  .shot img { width: 100%; display: block; }
+  .stats { display: flex; gap: 24px; margin-top: 36px; }
+  .stat { flex: 1; background: #fff; border: 1px solid #d9e2ec; border-radius: 12px;
+          padding: 28px 16px; text-align: center; }
+  .stat b { display: block; font-size: 46px; color: #1f4e79; }
+  .stat span { color: #5a6b7a; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .step { background: #fff; border: 1px solid #d9e2ec; border-radius: 12px; padding: 20px 24px 20px 96px; position: relative; }
+  .step i { position: absolute; left: 24px; top: 24px; width: 50px; height: 50px; border-radius: 50%;
+            background: #1f4e79; color: #fff; font-style: normal; font-weight: 700; font-size: 22px;
+            display: flex; align-items: center; justify-content: center; }
+  .step b { font-size: 21px; display: block; margin-bottom: 5px; }
+  .step span { color: #5a6b7a; font-size: 16px; }
+  .rates { display: flex; gap: 24px; margin-bottom: 34px; }
+  .rate { flex: 1; background: #fff; border: 1px solid #d9e2ec; border-radius: 12px; padding: 24px 28px; }
+  .rate b { font-size: 22px; display: block; }
+  .rate strong { font-size: 34px; color: #27ae60; display: block; margin: 8px 0; }
+  .rate span { color: #5a6b7a; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 19px; }
+  td { padding: 17px 24px; color: #33475b; }
+  td:first-child { font-weight: 700; color: #163a5c; width: 400px; }
+  tr:nth-child(odd) td { background: #eaf1f8; }
+  .credit { margin-top: 30px; font-size: 17px; color: #5a6b7a; }
+  .credit b { color: #163a5c; }
+
+  /* Animated deck mode (enabled by JavaScript; print and no-JS stay stacked) */
+  body.deck { overflow: hidden; background: #0e2438; }
+  .deck .slide { position: fixed; left: 50%; top: 50%; margin: 0;
+                 opacity: 0; visibility: hidden;
+                 transform: translate(-50%, -50%) scale(var(--s, 1)) translateX(64px);
+                 transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+                 box-shadow: 0 24px 80px rgba(0,0,0,.45); }
+  .deck .slide.before { transform: translate(-50%, -50%) scale(var(--s, 1)) translateX(-64px); }
+  .deck .slide.active { opacity: 1; visibility: visible;
+                        transform: translate(-50%, -50%) scale(var(--s, 1)) translateX(0);
+                        transition: opacity .45s ease, transform .45s ease; }
+  #progress { position: fixed; top: 0; left: 0; height: 4px; width: 0; background: #27ae60;
+              transition: width .45s ease; z-index: 10; }
+  #counter, #hint { position: fixed; bottom: 16px; z-index: 10; color: #cfe0f0; font-size: 15px;
+                    background: rgba(14,36,56,.55); padding: 6px 14px; border-radius: 999px; }
+  #counter { right: 22px; }
+  #hint { left: 22px; transition: opacity .8s ease; }
+  #hint.gone { opacity: 0; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shotin { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes rulein { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+
+  .deck .slide .kicker, .deck .slide h1, .deck .slide h2, .deck .slide li,
+  .deck .slide .stat, .deck .slide .step, .deck .slide .rate, .deck .slide tr,
+  .deck .slide .shot, .deck .slide .credit, .deck .slide .tagline,
+  .deck .slide .meta { opacity: 0; }
+  .deck .slide .rule { opacity: 0; transform-origin: left center; }
+
+  .deck .slide.active .kicker { animation: rise .5s .05s both; }
+  .deck .slide.active h2 { animation: rise .5s .12s both; }
+  .deck .slide.active li { animation: rise .55s both; }
+  .deck .slide.active li:nth-of-type(1) { animation-delay: .22s; }
+  .deck .slide.active li:nth-of-type(2) { animation-delay: .32s; }
+  .deck .slide.active li:nth-of-type(3) { animation-delay: .42s; }
+  .deck .slide.active li:nth-of-type(4) { animation-delay: .52s; }
+  .deck .slide.active li:nth-of-type(5) { animation-delay: .62s; }
+  .deck .slide.active li:nth-of-type(6) { animation-delay: .72s; }
+  .deck .slide.active .stat, .deck .slide.active .rate { animation: rise .55s both; }
+  .deck .slide.active .stat:nth-of-type(1), .deck .slide.active .rate:nth-of-type(1) { animation-delay: .30s; }
+  .deck .slide.active .stat:nth-of-type(2), .deck .slide.active .rate:nth-of-type(2) { animation-delay: .42s; }
+  .deck .slide.active .stat:nth-of-type(3), .deck .slide.active .rate:nth-of-type(3) { animation-delay: .54s; }
+  .deck .slide.active .step { animation: rise .5s both; }
+  .deck .slide.active .step:nth-of-type(1) { animation-delay: .20s; }
+  .deck .slide.active .step:nth-of-type(2) { animation-delay: .28s; }
+  .deck .slide.active .step:nth-of-type(3) { animation-delay: .36s; }
+  .deck .slide.active .step:nth-of-type(4) { animation-delay: .44s; }
+  .deck .slide.active .step:nth-of-type(5) { animation-delay: .52s; }
+  .deck .slide.active .step:nth-of-type(6) { animation-delay: .60s; }
+  .deck .slide.active .step:nth-of-type(7) { animation-delay: .68s; }
+  .deck .slide.active .step:nth-of-type(8) { animation-delay: .76s; }
+  .deck .slide.active tr { animation: fadein .5s both; }
+  .deck .slide.active tr:nth-of-type(1) { animation-delay: .20s; }
+  .deck .slide.active tr:nth-of-type(2) { animation-delay: .30s; }
+  .deck .slide.active tr:nth-of-type(3) { animation-delay: .40s; }
+  .deck .slide.active tr:nth-of-type(4) { animation-delay: .50s; }
+  .deck .slide.active tr:nth-of-type(5) { animation-delay: .60s; }
+  .deck .slide.active tr:nth-of-type(6) { animation-delay: .70s; }
+  .deck .slide.active .shot { animation: shotin .65s .30s both; }
+  .deck .slide.active .credit { animation: fadein .6s .85s both; }
+
+  .deck .title.active h1 { animation: rise .65s .15s both; }
+  .deck .title.active .rule { animation: rulein .55s .38s both; }
+  .deck .title.active .tagline { animation: rise .55s .48s both; }
+  .deck .title.active .meta { animation: fadein .7s .75s both; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deck .slide, #progress, #hint { transition: none; }
+    .deck .slide.active .kicker, .deck .slide.active h1, .deck .slide.active h2,
+    .deck .slide.active li, .deck .slide.active .stat, .deck .slide.active .step,
+    .deck .slide.active .rate, .deck .slide.active tr, .deck .slide.active .shot,
+    .deck .slide.active .credit, .deck .slide.active .tagline, 
+     .deck .slide.active .meta, .deck .slide.active .rule {
+      animation: none; opacity: 1; }
+  }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body, body.deck { background: #f4f7fa; overflow: visible; }
+    .slide, .deck .slide { position: relative; left: auto; top: auto; margin: 0;
+                           opacity: 1; visibility: visible; transform: none; box-shadow: none;
+                           page-break-after: always; page-break-inside: avoid; }
+    .slide:last-of-type { page-break-after: auto; }
+    .deck .slide .kicker, .deck .slide h1, .deck .slide h2, .deck .slide li,
+    .deck .slide .stat, .deck .slide .step, .deck .slide .rate, .deck .slide tr,
+    .deck .slide .shot, .deck .slide .credit, .deck .slide .tagline,
+    .deck .slide .meta, .deck .slide .rule {
+      opacity: 1; animation: none; }
+    #progress, #counter, #hint { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<section class="slide title">
+  <svg class="bg-art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none">
+      <circle cx="1135" cy="285" r="150" stroke="rgba(150,200,245,.20)" stroke-width="1.5"/>
+      <circle cx="1135" cy="285" r="238" stroke="rgba(39,174,96,.38)" stroke-width="1.5"/>
+      <circle cx="1135" cy="285" r="330" stroke="rgba(150,200,245,.15)" stroke-width="1.5"/>
+      <circle cx="1135" cy="285" r="428" stroke="rgba(150,200,245,.10)" stroke-width="1.5"/>
+      <circle cx="1135" cy="285" r="532" stroke="rgba(150,200,245,.07)" stroke-width="1.5"/>
+    </g>
+    <circle cx="1135" cy="47" r="5" fill="#27ae60"/>
+    <circle cx="967" cy="453" r="4" fill="rgba(165,205,245,.55)"/>
+    <circle cx="1241" cy="179" r="4" fill="rgba(39,174,96,.7)"/>
+    <circle cx="805" cy="285" r="3.5" fill="rgba(165,205,245,.4)"/>
+  </svg>
+  <h1>Lend<span>Swift</span></h1>
+  <div class="rule"></div>
+  <div class="tagline">A multi-step loan application form.</div>
+  <div class="meta">
+    <div class="by">Presented by <b>Diwash Shrestha</b></div>
+    <div class="live">loan-application-lac-beta.vercel.app</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Why this project</div><h2>The problem</h2>
+  <ul>
+    <li><b>45% abandonment.</b> LendSwift's current loan form loses almost half of its applicants before submission.</li>
+    <li><b>55% completion today.</b> The brief sets the target at 85% or higher completion.</li>
+    <li><b>A long, conditional form.</b> 50+ fields across 8 steps, and the right fields depend on loan type, amount, employment, and residence.</li>
+    <li><b>Sensitive data throughout.</b> PAN, Aadhaar, income, bank documents, and signatures all pass through the browser.</li>
+  </ul>
+  <div class="stats">
+    <div class="stat"><b>45%</b><span>current abandonment rate</span></div>
+    <div class="stat"><b>85%+</b><span>completion target</span></div>
+    <div class="stat"><b>50+</b><span>fields across 8 steps</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Solution overview</div><h2>What I built</h2>
+  <div class="shot"><img src="crops/step-1-crop.png" alt="Loan type cards, amount, tenure, and purpose"></div>
+  <ul>
+    <li><b>One guided wizard.</b> Eight short steps with progress tracking, inline validation, and edit-from-review.</li>
+    <li><b>Three loan types.</b> Personal, Home, and Business, each with its own limits, tenure range, rate, and documents.</li>
+    <li><b>Nothing is lost.</b> Auto-save every 30 seconds to an encrypted draft, with resume on return.</li>
+    <li><b>Client-side only.</b> No backend, database, or live API, exactly as the brief requires. Verification and upload progress are simulated.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Application flow</div><h2>The 8 steps</h2>
+  <div class="grid">
+    <div class="step"><i>1</i><b>Loan Selection</b><span>Type, amount, tenure, purpose, referral code</span></div>
+    <div class="step"><i>2</i><b>Personal Information</b><span>Identity, contact, Aadhaar, age rules</span></div>
+    <div class="step"><i>3</i><b>KYC</b><span>PAN and Aadhaar checks, consent, optional IDs</span></div>
+    <div class="step"><i>4</i><b>Address</b><span>PIN lookup, residence type, permanent address</span></div>
+    <div class="step"><i>5</i><b>Employment and Income</b><span>Salaried, self-employed, business owner forms</span></div>
+    <div class="step"><i>6</i><b>Co-Applicant</b><span>Conditional step, appears only when required</span></div>
+    <div class="step"><i>7</i><b>Documents</b><span>Uploads, compression, e-signature capture</span></div>
+    <div class="step"><i>8</i><b>Review and Consent</b><span>Summary, pre-approval figures, 4 consents, submit</span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The hard part</div><h2>Conditional logic and cross-step checks</h2>
+  <ul>
+    <li><b>Step 6 appears only when needed.</b> Personal loans over Rs 5,00,000, all Home loans, Business loans over Rs 20,00,000. Exactly Rs 5,00,000 does not trigger it; Rs 5,00,001 does.</li>
+    <li><b>Documents follow the applicant.</b> Salary slips for salaried, ITR for self-employed, GST returns for business owners, property papers for Home loans.</li>
+    <li><b>Fields react to earlier answers.</b> Rented shows rent amount, Married defaults co-applicant relationship to Spouse, a verified PAN makes the PAN copy optional.</li>
+    <li><b>No stale data.</b> Switching employment type clears the old sub-form, and changing the Step 1 amount re-evaluates Step 6 and document requirements.</li>
+    <li><b>Affordability check.</b> EMI is checked against 50% of monthly income, including co-applicant income, with a warning and extra consent when it runs over.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">EMI and fees</div><h2>Money math, shown live</h2>
+  <div class="rates">
+    <div class="rate"><b>Personal</b><strong>10.5% p.a.</strong><span>up to Rs 10,00,000, 12 to 60 months</span></div>
+    <div class="rate"><b>Home</b><strong>8.5% p.a.</strong><span>up to Rs 1,00,00,000, 60 to 360 months</span></div>
+    <div class="rate"><b>Business</b><strong>14% p.a.</strong><span>up to Rs 50,00,000, 12 to 120 months</span></div>
+  </div>
+  <ul>
+    <li><b>Standard EMI formula.</b> EMI = P x r x (1+r)^n / ((1+r)^n - 1), recomputed as amount and tenure change.</li>
+    <li><b>Processing fee.</b> 1% of the loan amount, minimum Rs 2,000, maximum Rs 25,000.</li>
+    <li><b>Worked example.</b> Personal loan Rs 8,00,000 over 36 months at 10.5%: EMI Rs 26,002, total interest Rs 1,36,070, processing fee Rs 8,000.</li>
+    <li><b>Indian number formatting.</b> Amounts render as 10,50,000, the way applicants read them.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Never lose an application</div><h2>Auto-save, encryption, and resume</h2>
+  <ul>
+    <li><b>Saved every 30 seconds.</b> Form state is serialised, encrypted, and stored in LocalStorage, with a small "draft saved" toast.</li>
+    <li><b>AES-256-GCM encryption.</b> Drafts are encrypted with the Web Crypto API before they touch storage, one draft per loan type.</li>
+    <li><b>Resume on return.</b> A draft under 72 hours old offers Resume or Start Fresh, and restores the exact step and values.</li>
+    <li><b>72-hour expiry.</b> Older drafts are purged automatically, and a successful submission clears the draft.</li>
+    <li><b>Corruption handled.</b> A damaged or outdated draft is detected on load and the applicant is offered a clean start.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Steps 3 and 7</div><h2>KYC, documents, and e-signature</h2>
+  <div class="shot"><img src="crops/step-3-crop.png" alt="Step 3 KYC verification"></div>
+  <ul>
+    <li><b>Simulated PAN and Aadhaar checks.</b> Format rules enforced (PAN pattern, Aadhaar Verhoeff checksum), with a verified badge after the simulated check.</li>
+    <li><b>10 document types.</b> PDF, JPG, or PNG only, per-type size limits, up to 3 files each, drag and drop with previews and simulated progress.</li>
+    <li><b>Image compression in the browser.</b> Canvas API caps width at 1200px and steps JPEG quality down until the file fits, showing original and compressed sizes.</li>
+    <li><b>E-signature capture.</b> Mouse and touch signing pad with clear and non-empty validation, shown again on the review step.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">How it is built</div><h2>Architecture and stack</h2>
+  <table>
+    <tr><td>React 19 + Vite</td><td>Single-page app, steps lazy-loaded to keep the bundle small</td></tr>
+    <tr><td>React Hook Form + Zod</td><td>One validation schema per step, shared rules across the wizard</td></tr>
+    <tr><td>Central form store</td><td>Every step, the review screen, and the pre-approval summary read one source of truth</td></tr>
+    <tr><td>Tailwind CSS</td><td>LendSwift theme, responsive from 320px to 1920px</td></tr>
+    <tr><td>Web Crypto</td><td>AES-256-GCM encrypted drafts in LocalStorage</td></tr>
+    <tr><td>Cypress</td><td>End-to-end tests against the production build</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Trust by design</div><h2>Security, privacy, and accessibility</h2>
+  <ul>
+    <li><b>Encrypted drafts.</b> Auto-save payloads are AES-256-GCM encrypted, never stored in plain text.</li>
+    <li><b>Masked identifiers.</b> Aadhaar shows only the last 4 digits, on screen and in the review summary.</li>
+    <li><b>No stray data.</b> No personal data in production console logs, form data cleared from memory on unmount, draft cleared on submit.</li>
+    <li><b>WCAG 2.1 AA.</b> Labels on every field, aria-live error announcements, focus moves to the first input of each step, full keyboard navigation, AA contrast.</li>
+    <li><b>Age and consent guards.</b> Applicants under 21 are blocked, over 60 get a maturity warning and tenure limit, and submission needs all 4 consents.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Proof it works</div><h2>Testing and quality</h2>
+  <div class="stats" style="margin:0 0 36px">
+    <div class="stat"><b>94</b><span>Cypress end-to-end tests passing</span></div>
+    <div class="stat"><b>15 / 15</b><span>required journeys from the brief covered</span></div>
+    <div class="stat"><b>107 KB</b><span>main bundle gzipped, cap is 300 KB</span></div>
+  </div>
+  <ul>
+    <li><b>Real journeys, not snapshots.</b> Personal, Home, and Business happy paths, validation errors, Step 6 visibility at the exact threshold, upload compression, e-signature, auto-save and resume, keyboard navigation, and rapid-navigation stress.</li>
+    <li><b>Clean gates.</b> Production build passes and lint is clean with zero warnings.</li>
+    <li><b>Deployed and verified.</b> The live build is checked after every deploy, not assumed.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">Everything in one place</div><h2>Submission package</h2>
+  <div class="shot" style="width:442px"><img src="crops/step-8-crop.png" alt="Step 8 review and consent"></div>
+  <ul>
+    <li><b>Live application.</b> loan-application-lac-beta.vercel.app</li>
+    <li><b>Source code.</b> github.com/diwashUI/lendswift-loan-application</li>
+    <li><b>Documents.</b> Technical specification, architecture and UI/UX design, API documentation, user guide, test plan and results.</li>
+    <li><b>Evidence.</b> Screenshots of all 8 steps and a 5 to 10 minute video demonstration.</li>
+    <li><b>This presentation.</b> The final piece of the package, ahead of the Day 15 verification gate.</li>
+  </ul>
+  <div class="credit">Presented by <b>Diwash Shrestha</b></div>
+</section>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  if (!slides.length) return;
+  var i = 0;
+
+  document.body.classList.add('deck');
+
+  var bar = document.createElement('div'); bar.id = 'progress';
+  var counter = document.createElement('div'); counter.id = 'counter';
+  var hint = document.createElement('div'); hint.id = 'hint';
+  hint.textContent = 'Arrow keys or click to navigate';
+  document.body.appendChild(bar);
+  document.body.appendChild(counter);
+  document.body.appendChild(hint);
+
+  var hintTimer = setTimeout(function () { hint.classList.add('gone'); }, 5000);
+  function hideHint() { clearTimeout(hintTimer); hint.classList.add('gone'); }
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.985;
+    document.body.style.setProperty('--s', s);
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (sl, k) {
+      sl.classList.toggle('active', k === i);
+      sl.classList.toggle('before', k < i);
+    });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', '#' + (i + 1));
+    }
+  }
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); hideHint(); next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault(); hideHint(); prev();
+    } else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+  });
+  document.addEventListener('click', function (e) {
+    hideHint();
+    if (e.clientX < window.innerWidth * 0.35) prev(); else next();
+  });
+  var touchX = null;
+  document.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 48) { hideHint(); if (dx < 0) next(); else prev(); }
+    touchX = null;
+  }, { passive: true });
+
+  var start = parseInt((window.location.hash || '').slice(1), 10);
+  fit();
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>
