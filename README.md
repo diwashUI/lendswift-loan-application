@@ -129,6 +129,15 @@ https://loan-application-lac-beta.vercel.app (production, deployed Dec 11,
 15 Cypress E2E journeys (see `docs/requirements.md` §9), plus unit and integration
 tests in `tests/unit/` and `tests/integration/`.
 
+## Submission
+
+Project 1A submission package (technical specification, architecture and UI/UX
+design docs, test plan and results, user guide, API doc, presentation, video
+demo, and step screenshots) is uploaded on the Zetheta project page. Final
+checks on Dec 13, 2026: build passes, ESLint clean, 95/95 Cypress tests green
+including all 15 required journeys, 11/11 unit and integration tests green,
+deployed app live at the link above.
+
 ## License
 
 Built as a Zetheta internship project. LendSwift is a fictional client.
