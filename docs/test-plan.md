@@ -140,3 +140,17 @@ still due on Days 13-14 (screen reader spot-check, Tab order by hand).
   arrow-key radio navigation by hand, screen reader spot-check.
 - True three-tab concurrency check (two tabs open, both saving).
 - Keyboard equivalent for the signature pad (open since Day 8).
+
+## Final results (Day 15, Dec 13 2026)
+
+Full verification run against the production build (`vite preview`):
+
+- Cypress E2E: 95/95 passing, 0 failing, across 10 specs, including
+  all 15 required journeys above (8 min 41 s).
+- Unit and integration: 11/11 passing (`npm run test:unit`).
+- Build: passes, main bundle 107.23 KB gzipped (cap 300 KB),
+  steps lazy-loaded.
+- Lint: 0 warnings, 0 errors.
+- Deployed URL https://loan-application-lac-beta.vercel.app returns
+  200 with the app title "LendSwift — Loan Application".
+- No TODOs or console.logs in `src/`.
